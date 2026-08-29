@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Compras</string>
+    <string name="widget_description">Widget pour la saisie rapide d\'une dépense</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="menu_description">Menu</string>
+
+    <!-- Liste des dépenses -->
+    <string name="expenses_title">Mes dépenses</string>
+    <string name="expenses_empty">Aucune dépense</string>
+    <string name="amount_display">Montant : %1$s €</string>
+
+    <!-- Dialog ajout dépense -->
+    <string name="dialog_description">Ajouter une dépense</string>
+    <string name="dialog_category_label">Catégorie</string>
+    <string name="dialog_amount_label">Montant</string>
+    <string name="dialog_dismiss">Annuler</string>
+    <string name="dialog_confirm">Confirmer</string>
+    <string name="dialog_placeholder">Sélectionner</string>
+    <string name="dialog_confirmed_toast">Confirmé !</string>
+
+    <!-- Catégories -->
+    <string name="category_food">Alimentation</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_leisure">Loisirs</string>
+    <string name="category_health">Santé</string>
+
+    <!-- Settings -->
+    <string name="settings_screen_placeholder">Écran des paramètres</string>
+</resources>

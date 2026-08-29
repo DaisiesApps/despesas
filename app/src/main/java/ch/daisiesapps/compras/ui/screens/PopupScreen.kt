@@ -1,0 +1,180 @@
+package ch.daisiesapps.compras.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import ch.daisiesapps.compras.R
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PopupScreen(
+    onDismiss: () -> Unit,
+    onConfirmation: (category: String, amount: String, description: String) -> Unit
+) {
+    val categoryPlaceholder = stringResource(R.string.dialog_placeholder)
+
+    data class CategoryItem(val id: Int, val name: String, val icon: ImageVector)
+
+    // TODO - Get from prefs
+    val categories = listOf(
+        CategoryItem(1, stringResource(R.string.category_food), Icons.Default.ShoppingCart),
+        CategoryItem(2, stringResource(R.string.category_transport), Icons.Default.DirectionsCar),
+        CategoryItem(3, stringResource(R.string.category_leisure), Icons.Default.SportsEsports),
+        CategoryItem(4, stringResource(R.string.category_health), Icons.Default.LocalHospital)
+    )
+
+    var amount by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
+    var selectedCategory by remember { mutableStateOf(categoryPlaceholder) }
+    var selectedIcon by remember { mutableStateOf<ImageVector?>(null) }
+
+    val isCategoryValid = selectedCategory != categoryPlaceholder
+    val isAmountValid = amount.isNotEmpty() && amount.toDoubleOrNull() != null
+    val isFormValid = isCategoryValid && isAmountValid
+
+    Dialog(onDismissRequest = { onDismiss() }) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.End,
+            ) {
+                Text(
+                    text = stringResource(R.string.dialog_description),
+                    modifier = Modifier.padding(16.dp),
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                TextField(
+                    value = amount,
+                    onValueChange = { newValue ->
+                        val regex = Regex("^\\d*[.,]?\\d{0,2}$")
+                        if (newValue.isEmpty() || newValue.matches(regex)) {
+                            amount = newValue
+                        }
+                    },
+                    label = { Text(stringResource(R.string.dialog_amount_label)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                ExposedDropdownMenuBox(
+                    expanded = expanded,
+                    onExpandedChange = { expanded = !expanded },
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    TextField(
+                        value = selectedCategory,
+                        onValueChange = {},
+                        readOnly = true,
+                        leadingIcon = selectedIcon?.let { icon ->
+                            { Icon(imageVector = icon, contentDescription = null) }
+                        },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        modifier = Modifier
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                            .fillMaxWidth()
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        categories.forEach { category ->
+                            DropdownMenuItem(
+                                text = { Text(category.name) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = category.icon,
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = {
+                                    selectedCategory = category.name
+                                    selectedIcon = category.icon
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                TextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text(stringResource(R.string.dialog_description)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    TextButton(
+                        onClick = { onDismiss() },
+                        modifier = Modifier.padding(8.dp),
+                    ) {
+                        Text(stringResource(R.string.dialog_dismiss))
+                    }
+                    TextButton(
+                        onClick = { onConfirmation(selectedCategory, amount, description) },
+                        enabled = isFormValid,
+                        modifier = Modifier.padding(8.dp),
+                    ) {
+                        Text(stringResource(R.string.dialog_confirm))
+                    }
+                }
+            }
+        }
+    }
+}
