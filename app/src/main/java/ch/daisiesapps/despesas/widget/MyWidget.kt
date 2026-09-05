@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.widget
+package ch.daisiesapps.despesas.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -11,7 +11,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.Column
 import androidx.glance.layout.padding
-import ch.daisiesapps.compras.PopupActivity
+import ch.daisiesapps.despesas.PopupActivity
 
 object MyWidget : GlanceAppWidget() {
     override suspend fun provideGlance(

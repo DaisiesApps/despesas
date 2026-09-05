@@ -1,16 +1,15 @@
 package ch.daisiesapps.despesas.data
 
 import android.content.Context
-import android.util.Log
 import androidx.core.content.edit
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-object ExpenseRepository {
+object CategoryRepository {
     private const val PREFS_NAME = "widget"
-    private const val KEY_EXPENSES = "expenses"
+    private const val KEY_EXPENSES = "categories"
 
-    fun getExpenses(context: Context): List<Expense> {
+    fun getCategories(context: Context): List<Category> {
         val json = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_EXPENSES, null) ?: return emptyList()
         return try {
@@ -20,40 +19,18 @@ object ExpenseRepository {
         }
     }
 
-    fun saveExpense(context: Context, expense: Expense) {
-        val current = getExpenses(context).toMutableList()
-        current.add(0, expense)
+    fun createCategory(context: Context, category: Category) {
+        val current = getCategories(context).toMutableList()
+        current.add(0, category)
 
         val json = Json.encodeToString(current)
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit { putString(KEY_EXPENSES, json) }
     }
 
-    fun markAsRead(context: Context, expense: Expense) {
-        val current = getExpenses(context).toMutableList()
-        val index = current.indexOfFirst { it.timestamp == expense.timestamp }
-        if (index != -1) {
-            current[index] = current[index].copy(isRead = true)
-            val json = Json.encodeToString(current)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit { putString(KEY_EXPENSES, json) }
-        }
-    }
-
-    fun markAsUnread(context: Context, expense: Expense) {
-        val current = getExpenses(context).toMutableList()
-        val index = current.indexOfFirst { it.timestamp == expense.timestamp }
-        if (index != -1) {
-            current[index] = current[index].copy(isRead = false)
-            val json = Json.encodeToString(current)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit { putString(KEY_EXPENSES, json) }
-        }
-    }
-
-    fun deleteExpense(context: Context, expense: Expense) {
-        val current = getExpenses(context).toMutableList()
-        current.removeAll { it.timestamp == expense.timestamp }
+    fun deleteCategory(context: Context, category: Category) {
+        val current = getCategories(context).toMutableList()
+        current.removeAll { it.id == category.id }
         val json = Json.encodeToString(current)
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit { putString(KEY_EXPENSES, json) }

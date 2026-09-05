@@ -1,7 +1,6 @@
-package ch.daisiesapps.compras.data
+package ch.daisiesapps.despesas.data
 
 import android.content.Context
-import android.util.Log
 import androidx.core.content.edit
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -9,21 +8,6 @@ import kotlinx.serialization.json.Json
 object ExpenseRepository {
     private const val PREFS_NAME = "widget"
     private const val KEY_EXPENSES = "expenses"
-
-    fun saveExpense(context: Context, expense: Expense) {
-        try {
-            val current = getExpenses(context).toMutableList()
-            current.add(0, expense)
-
-            val json = Json.encodeToString(current)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit { putString(KEY_EXPENSES, json) }
-
-        } catch (e: Exception) {
-            Log.e("ExpenseRepository", "Erreur encodage JSON", e)
-            throw e
-        }
-    }
 
     fun getExpenses(context: Context): List<Expense> {
         val json = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -33,6 +17,15 @@ object ExpenseRepository {
         } catch (e: Exception) {
             emptyList()
         }
+    }
+
+    fun saveExpense(context: Context, expense: Expense) {
+        val current = getExpenses(context).toMutableList()
+        current.add(0, expense)
+
+        val json = Json.encodeToString(current)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit { putString(KEY_EXPENSES, json) }
     }
 
     fun markAsRead(context: Context, expense: Expense) {

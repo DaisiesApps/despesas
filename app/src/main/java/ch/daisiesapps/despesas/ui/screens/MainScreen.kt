@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.ui.screens
+package ch.daisiesapps.despesas.ui.screens
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -28,8 +28,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import ch.daisiesapps.compras.R
-import ch.daisiesapps.compras.ui.navigation.Screen
+import ch.daisiesapps.despesas.R
+import ch.daisiesapps.despesas.ui.navigation.Screen
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

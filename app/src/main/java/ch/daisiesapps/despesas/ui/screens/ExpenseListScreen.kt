@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.ui.screens
+package ch.daisiesapps.despesas.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Undo
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,9 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import ch.daisiesapps.compras.R
-import ch.daisiesapps.compras.data.Expense
-import ch.daisiesapps.compras.data.ExpenseRepository
+import ch.daisiesapps.despesas.R
+import ch.daisiesapps.despesas.data.Expense
+import ch.daisiesapps.despesas.data.ExpenseRepository
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

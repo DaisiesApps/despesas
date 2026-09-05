@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "ch.daisiesapps.compras"
+    namespace = "ch.daisiesapps.despesas"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "ch.daisiesapps.compras"
+        applicationId = "ch.daisiesapps.despesas"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

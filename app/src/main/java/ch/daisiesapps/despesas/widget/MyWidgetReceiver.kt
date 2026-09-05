@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.widget
+package ch.daisiesapps.despesas.widget
 
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 

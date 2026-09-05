@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.ui.screens
+package ch.daisiesapps.despesas.ui.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import ch.daisiesapps.compras.R
+import ch.daisiesapps.despesas.R
 
 @Composable
 fun SettingsScreen() {
@@ -20,5 +20,6 @@ fun SettingsScreen() {
         Text(stringResource(R.string.settings_screen_placeholder))
         // TODO - Catégories
         // TODO - Devise
+        // TODO - Notification (actif, fréquence...)
     }
 }

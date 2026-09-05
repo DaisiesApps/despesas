@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.data
+package ch.daisiesapps.despesas.data
 
 import kotlinx.serialization.Serializable
 

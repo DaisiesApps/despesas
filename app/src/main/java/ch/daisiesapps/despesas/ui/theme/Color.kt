@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.ui.theme
+package ch.daisiesapps.despesas.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

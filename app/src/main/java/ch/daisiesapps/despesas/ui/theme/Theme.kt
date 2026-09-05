@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.ui.theme
+package ch.daisiesapps.despesas.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

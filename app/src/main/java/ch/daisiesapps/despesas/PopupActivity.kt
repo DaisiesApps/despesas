@@ -1,12 +1,12 @@
-package ch.daisiesapps.compras
+package ch.daisiesapps.despesas
 
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.Toast
 import androidx.activity.compose.setContent
-import ch.daisiesapps.compras.data.Expense
-import ch.daisiesapps.compras.data.ExpenseRepository
-import ch.daisiesapps.compras.ui.screens.PopupScreen
+import ch.daisiesapps.despesas.data.Expense
+import ch.daisiesapps.despesas.data.ExpenseRepository
+import ch.daisiesapps.despesas.ui.screens.PopupScreen
 
 class PopupActivity : androidx.activity.ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

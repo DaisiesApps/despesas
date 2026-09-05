@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WidgetTest"
+rootProject.name = "Despesas"
 include(":app")

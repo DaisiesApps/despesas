@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras.ui.screens
+package ch.daisiesapps.despesas.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import ch.daisiesapps.compras.R
+import ch.daisiesapps.despesas.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

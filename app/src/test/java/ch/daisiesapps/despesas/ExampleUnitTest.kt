@@ -1,4 +1,4 @@
-package ch.daisiesapps.compras
+package ch.daisiesapps.despesas
 
 import org.junit.Test
 
