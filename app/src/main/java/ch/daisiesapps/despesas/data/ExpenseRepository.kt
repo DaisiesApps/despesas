@@ -10,7 +10,7 @@ object ExpenseRepository {
     private const val PREFS_NAME = "widget"
     private const val KEY_EXPENSES = "expenses"
 
-    fun saveExpense(context: Context, expense: ch.daisiesapps.compras.data.Expense) {
+    fun saveExpense(context: Context, expense: Expense) {
         try {
             val current = getExpenses(context).toMutableList()
             current.add(0, expense)
@@ -25,7 +25,7 @@ object ExpenseRepository {
         }
     }
 
-    fun getExpenses(context: Context): List<ch.daisiesapps.compras.data.Expense> {
+    fun getExpenses(context: Context): List<Expense> {
         val json = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_EXPENSES, null) ?: return emptyList()
         return try {
