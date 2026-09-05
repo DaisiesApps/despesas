@@ -16,6 +16,7 @@
     <string name="dialog_description">Ajouter une dépense</string>
     <string name="dialog_category_label">Catégorie</string>
     <string name="dialog_amount_label">Montant</string>
+    <string name="dialog_description_label">Description (optionnel)</string>
     <string name="dialog_dismiss">Annuler</string>
     <string name="dialog_confirm">Confirmer</string>
     <string name="dialog_placeholder">Sélectionner</string>

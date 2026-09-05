@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CurrencyRupee
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SportsEsports
@@ -22,6 +25,8 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -61,7 +66,7 @@ fun PopupScreen(
     var description by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf(categoryPlaceholder) }
-    var selectedIcon by remember { mutableStateOf<ImageVector?>(null) }
+    var selectedIcon by remember { mutableStateOf(Icons.Default.Category) }
 
     val isCategoryValid = selectedCategory != categoryPlaceholder
     val isAmountValid = amount.isNotEmpty() && amount.toDoubleOrNull() != null
@@ -71,23 +76,21 @@ fun PopupScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(16.dp),
+                .wrapContentHeight(),
             shape = RoundedCornerShape(16.dp),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.End,
+                horizontalAlignment = Alignment.Start,
             ) {
                 Text(
                     text = stringResource(R.string.dialog_description),
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp)
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                TextField(
+                OutlinedTextField(
+                    modifier = Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth(),
                     value = amount,
                     onValueChange = { newValue ->
                         val regex = Regex("^\\d*[.,]?\\d{0,2}$")
@@ -96,24 +99,29 @@ fun PopupScreen(
                         }
                     },
                     label = { Text(stringResource(R.string.dialog_amount_label)) },
+                    leadingIcon={
+                        Icon(Icons.Default.CurrencyRupee, contentDescription = null)
+                    },
+                    trailingIcon = {
+                        Text(
+                            text = "CHF",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
-
                 ExposedDropdownMenuBox(
                     expanded = expanded,
                     onExpandedChange = { expanded = !expanded },
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp)
                 ) {
-                    TextField(
+                    OutlinedTextField(
                         value = selectedCategory,
                         onValueChange = {},
                         readOnly = true,
-                        leadingIcon = selectedIcon?.let { icon ->
-                            { Icon(imageVector = icon, contentDescription = null) }
-                        },
+                        leadingIcon = { Icon(imageVector = selectedIcon, contentDescription = null) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -143,17 +151,17 @@ fun PopupScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                TextField(
+                OutlinedTextField(
+                    modifier = Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth(),
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text(stringResource(R.string.dialog_description)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    label = { Text(stringResource(R.string.dialog_description_label)) },
+                    leadingIcon={
+                        Icon(Icons.Default.Edit, contentDescription = null)
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true
                 )
-
-                Spacer(modifier = Modifier.height(12.dp))
 
                 Row(
                     modifier = Modifier
