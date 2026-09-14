@@ -14,7 +14,7 @@ class PopupActivity : androidx.activity.ComponentActivity() {
 
         setContent {
             PopupScreen(
-                onDismiss = { onDismissRequest() },
+                onDismiss = { finish() },
                 onConfirmation = { category, amount, description ->
                     onConfirmation(
                         category,
@@ -39,10 +39,6 @@ class PopupActivity : androidx.activity.ComponentActivity() {
             show()
         }
 
-        finish()
-    }
-
-    private fun onDismissRequest() {
         finish()
     }
 }

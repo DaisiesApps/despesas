@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -40,6 +41,12 @@ import ch.daisiesapps.despesas.data.ExpenseRepository
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+@Preview
+@Composable
+private fun ExpenseListScreenPreview() {
+    ExpenseListScreen()
+}
 
 @Composable
 fun ExpenseListScreen() {

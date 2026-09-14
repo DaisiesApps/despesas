@@ -3,9 +3,7 @@ package ch.daisiesapps.despesas.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,9 +37,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import ch.daisiesapps.despesas.R
+
+@Preview(widthDp = 360, heightDp = 400)
+@Composable
+private fun PopupScreenPreview() {
+    PopupScreen({ }, { _, _, _ -> })
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,11 +90,23 @@ fun PopupScreen(
             ) {
                 Text(
                     text = stringResource(R.string.dialog_description),
-                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp)
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        top = 16.dp,
+                        end = 16.dp,
+                        bottom = 16.dp
+                    )
                 )
 
                 OutlinedTextField(
-                    modifier = Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth(),
+                    modifier = Modifier
+                        .padding(
+                            start = 16.dp,
+                            top = 0.dp,
+                            end = 16.dp,
+                            bottom = 16.dp
+                        )
+                        .fillMaxWidth(),
                     value = amount,
                     onValueChange = { newValue ->
                         val regex = Regex("^\\d*[.,]?\\d{0,2}$")
@@ -99,7 +115,7 @@ fun PopupScreen(
                         }
                     },
                     label = { Text(stringResource(R.string.dialog_amount_label)) },
-                    leadingIcon={
+                    leadingIcon = {
                         Icon(Icons.Default.CurrencyRupee, contentDescription = null)
                     },
                     trailingIcon = {
@@ -115,13 +131,23 @@ fun PopupScreen(
                 ExposedDropdownMenuBox(
                     expanded = expanded,
                     onExpandedChange = { expanded = !expanded },
-                    modifier = Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp)
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        top = 0.dp,
+                        end = 16.dp,
+                        bottom = 16.dp
+                    )
                 ) {
                     OutlinedTextField(
                         value = selectedCategory,
                         onValueChange = {},
                         readOnly = true,
-                        leadingIcon = { Icon(imageVector = selectedIcon, contentDescription = null) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = selectedIcon,
+                                contentDescription = null
+                            )
+                        },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -152,11 +178,18 @@ fun PopupScreen(
                 }
 
                 OutlinedTextField(
-                    modifier = Modifier.padding(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth(),
+                    modifier = Modifier
+                        .padding(
+                            start = 16.dp,
+                            top = 0.dp,
+                            end = 16.dp,
+                            bottom = 16.dp
+                        )
+                        .fillMaxWidth(),
                     value = description,
                     onValueChange = { description = it },
                     label = { Text(stringResource(R.string.dialog_description_label)) },
-                    leadingIcon={
+                    leadingIcon = {
                         Icon(Icons.Default.Edit, contentDescription = null)
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
