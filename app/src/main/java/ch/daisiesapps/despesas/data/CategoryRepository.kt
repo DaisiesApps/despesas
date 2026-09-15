@@ -2,7 +2,6 @@ package ch.daisiesapps.despesas.data
 
 import android.content.Context
 import androidx.core.content.edit
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 object CategoryRepository {

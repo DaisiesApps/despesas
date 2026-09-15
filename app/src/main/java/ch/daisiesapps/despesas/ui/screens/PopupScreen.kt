@@ -52,7 +52,7 @@ private fun PopupScreenPreview() {
 @Composable
 fun PopupScreen(
     onDismiss: () -> Unit,
-    onConfirmation: (category: String, amount: String, description: String) -> Unit
+    onConfirmation: (category: String, amount: Double, description: String) -> Unit
 ) {
     val categoryPlaceholder = stringResource(R.string.dialog_placeholder)
 
@@ -72,9 +72,15 @@ fun PopupScreen(
     var selectedCategory by remember { mutableStateOf(categoryPlaceholder) }
     var selectedIcon by remember { mutableStateOf(Icons.Default.Category) }
 
+    val amountValue: Double = amount.replace(',', '.').toDoubleOrNull() ?: 0.0
+    val isAmountValid = amountValue > 0.0
+
     val isCategoryValid = selectedCategory != categoryPlaceholder
-    val isAmountValid = amount.isNotEmpty() && amount.toDoubleOrNull() != null
     val isFormValid = isCategoryValid && isAmountValid
+
+    // TODO - get currency from settings
+    val currency = "CHF"
+    val decimalRegex = "^\\d*[.,]?\\d{0,2}$"
 
     Dialog(onDismissRequest = { onDismiss() }) {
         Card(
@@ -109,7 +115,7 @@ fun PopupScreen(
                         .fillMaxWidth(),
                     value = amount,
                     onValueChange = { newValue ->
-                        val regex = Regex("^\\d*[.,]?\\d{0,2}$")
+                        val regex = Regex(decimalRegex)
                         if (newValue.isEmpty() || newValue.matches(regex)) {
                             amount = newValue
                         }
@@ -120,7 +126,7 @@ fun PopupScreen(
                     },
                     trailingIcon = {
                         Text(
-                            text = "CHF",
+                            text = currency,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
@@ -141,6 +147,8 @@ fun PopupScreen(
                     OutlinedTextField(
                         value = selectedCategory,
                         onValueChange = {},
+                        label = { Text(stringResource(R.string.dialog_category_label)) },
+                        singleLine = true,
                         readOnly = true,
                         leadingIcon = {
                             Icon(
@@ -208,7 +216,7 @@ fun PopupScreen(
                         Text(stringResource(R.string.dialog_dismiss))
                     }
                     TextButton(
-                        onClick = { onConfirmation(selectedCategory, amount, description) },
+                        onClick = { onConfirmation(selectedCategory, amountValue, description) },
                         enabled = isFormValid,
                         modifier = Modifier.padding(8.dp),
                     ) {

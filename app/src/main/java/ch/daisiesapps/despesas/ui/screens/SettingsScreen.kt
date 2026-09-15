@@ -27,6 +27,6 @@ fun SettingsScreen() {
         Text(stringResource(R.string.settings_screen_placeholder))
         // TODO - Catégories
         // TODO - Devise
-        // TODO - Notification (actif, fréquence...)
+        // TODO - Notification (active, frequency...)
     }
 }

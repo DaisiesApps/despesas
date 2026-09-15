@@ -10,7 +10,9 @@ import ch.daisiesapps.despesas.ui.theme.DespesasTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
         setContent {
             DespesasTheme {
                 MainScreen()

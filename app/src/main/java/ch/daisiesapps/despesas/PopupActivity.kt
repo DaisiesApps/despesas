@@ -25,7 +25,7 @@ class PopupActivity : androidx.activity.ComponentActivity() {
         }
     }
 
-    private fun onConfirmation(category: String, amount: String, description: String) {
+    private fun onConfirmation(category: String, amount: Double, description: String) {
         val expense = Expense(
             category = category,
             amount = amount,

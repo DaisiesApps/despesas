@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 data class Expense(
     val category: String,
     val description: String,
-    val amount: String,
+    val amount: Double,
     val timestamp: Long,
     val isRead: Boolean = false
 )

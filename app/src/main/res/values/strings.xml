@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Depesas</string>
+    <string name="app_name">Despesas</string>
     <string name="widget_description">Widget pour la saisie rapide d\'une dépense</string>
 
     <!-- Widget -->
@@ -13,7 +13,10 @@
     <!-- Liste des dépenses -->
     <string name="expenses_title">Mes dépenses</string>
     <string name="expenses_empty">Aucune dépense</string>
-    <string name="amount_display">Montant : %1$s €</string>
+    <string name="amount_display">%1$s %2$s</string>
+    <string name="no_unread_expense">Aucune dépense non-lue</string>
+    <string name="read_expenses">Lues</string>
+    <string name="no_read_expense">Aucune dépense lue</string>
 
     <!-- Dialog ajout dépense -->
     <string name="dialog_description">Ajouter une dépense</string>
@@ -33,4 +36,8 @@
 
     <!-- Settings -->
     <string name="settings_screen_placeholder">Écran des paramètres</string>
+    <string name="mark_as_read">Marquer comme lu</string>
+    <string name="mark_as_unread">Marquer comme non-lu</string>
+    <string name="delete">Supprimer</string>
+
 </resources>

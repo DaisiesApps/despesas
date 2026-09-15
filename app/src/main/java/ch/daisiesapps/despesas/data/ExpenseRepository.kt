@@ -2,7 +2,6 @@ package ch.daisiesapps.despesas.data
 
 import android.content.Context
 import androidx.core.content.edit
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 object ExpenseRepository {
@@ -14,7 +13,8 @@ object ExpenseRepository {
             .getString(KEY_EXPENSES, null) ?: return emptyList()
         return try {
             Json.Default.decodeFromString(json)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
+            // TODO - Handle this issue (toast?)
             emptyList()
         }
     }
