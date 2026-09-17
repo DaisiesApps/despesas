@@ -25,13 +25,8 @@ import ch.daisiesapps.despesas.PopupActivity
 import ch.daisiesapps.despesas.R
 
 @OptIn(ExperimentalGlancePreviewApi::class)
+@Composable
 @Preview(widthDp = 240, heightDp = 80)
-@Composable
-private fun WidgetComponentPreview() {
-    WidgetComponent()
-}
-
-@Composable
 fun WidgetComponent() {
     val context = LocalContext.current
 

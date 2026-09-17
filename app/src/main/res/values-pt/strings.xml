@@ -14,6 +14,7 @@
     <string name="expenses_title">Mes dépenses</string>
     <string name="expenses_empty">Aucune dépense</string>
     <string name="amount_display">%1$s %2$s</string>
+    <string name="unread_expenses">Non-lues</string>
     <string name="no_unread_expense">Aucune dépense non-lue</string>
     <string name="read_expenses">Lues</string>
     <string name="no_read_expense">Aucune dépense lue</string>

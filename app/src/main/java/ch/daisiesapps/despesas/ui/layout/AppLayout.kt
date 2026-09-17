@@ -1,4 +1,4 @@
-package ch.daisiesapps.despesas.ui.screens
+package ch.daisiesapps.despesas.ui.layout
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -30,18 +30,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ch.daisiesapps.despesas.R
+import ch.daisiesapps.despesas.ui.screens.ExpensesScreenList
 import ch.daisiesapps.despesas.ui.navigation.Screen
+import ch.daisiesapps.despesas.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
-
-@Preview
-@Composable
-private fun MainScreenPreview() {
-    MainScreen()
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
+@Preview
+fun AppLayout() {
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -96,7 +93,7 @@ fun MainScreen() {
                 startDestination = Screen.Home.route,
                 modifier = Modifier.padding(innerPadding)
             ) {
-                composable(Screen.Home.route) { ExpenseListScreen() }
+                composable(Screen.Home.route) { ExpensesScreenList() }
                 composable(Screen.Settings.route) { SettingsScreen() }
             }
         }

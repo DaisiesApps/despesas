@@ -11,11 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CurrencyRupee
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.LocalHospital
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,37 +30,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import ch.daisiesapps.despesas.R
+import ch.daisiesapps.despesas.data.repositories.CategoryRepository
+import ch.daisiesapps.despesas.data.enums.SettingsKeys
+import ch.daisiesapps.despesas.data.repositories.SettingsRepository
 
 @Preview(widthDp = 360, heightDp = 400)
 @Composable
-private fun PopupScreenPreview() {
-    PopupScreen({ }, { _, _, _ -> })
+private fun CreateExpensePopupPreview() {
+    CreateExpensePopup({ }, { _, _, _ -> })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PopupScreen(
+fun CreateExpensePopup(
     onDismiss: () -> Unit,
     onConfirmation: (category: String, amount: Double, description: String) -> Unit
 ) {
+    val context = LocalContext.current
     val categoryPlaceholder = stringResource(R.string.dialog_placeholder)
-
-    data class CategoryItem(val id: Int, val name: String, val icon: ImageVector)
-
-    // TODO - Get from prefs
-    val categories = listOf(
-        CategoryItem(1, stringResource(R.string.category_food), Icons.Default.ShoppingCart),
-        CategoryItem(2, stringResource(R.string.category_transport), Icons.Default.DirectionsCar),
-        CategoryItem(3, stringResource(R.string.category_leisure), Icons.Default.SportsEsports),
-        CategoryItem(4, stringResource(R.string.category_health), Icons.Default.LocalHospital)
-    )
 
     var amount by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -78,9 +68,12 @@ fun PopupScreen(
     val isCategoryValid = selectedCategory != categoryPlaceholder
     val isFormValid = isCategoryValid && isAmountValid
 
-    // TODO - get currency from settings
-    val currency = "CHF"
+    val currency = SettingsRepository.getString(context, SettingsKeys.CURRENCY)
+
+    // TODO - Where to set this regex ?
     val decimalRegex = "^\\d*[.,]?\\d{0,2}$"
+
+    val categories = CategoryRepository.getCategories(context)
 
     Dialog(onDismissRequest = { onDismiss() }) {
         Card(
@@ -92,7 +85,7 @@ fun PopupScreen(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.Start,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = stringResource(R.string.dialog_description),
@@ -100,8 +93,9 @@ fun PopupScreen(
                         start = 16.dp,
                         top = 16.dp,
                         end = 16.dp,
-                        bottom = 16.dp
-                    )
+                        bottom = 8.dp
+                    ),
+                    style = MaterialTheme.typography.titleLarge
                 )
 
                 OutlinedTextField(
@@ -130,6 +124,7 @@ fun PopupScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
+                    textStyle = MaterialTheme.typography.bodyLarge,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true
                 )
@@ -156,6 +151,7 @@ fun PopupScreen(
                                 contentDescription = null
                             )
                         },
+                        textStyle = MaterialTheme.typography.bodyLarge,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -167,17 +163,19 @@ fun PopupScreen(
                         onDismissRequest = { expanded = false }
                     ) {
                         categories.forEach { category ->
+                            val icon = category.icon.imageVector
+
                             DropdownMenuItem(
                                 text = { Text(category.name) },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = category.icon,
+                                        imageVector = icon,
                                         contentDescription = null
                                     )
                                 },
                                 onClick = {
                                     selectedCategory = category.name
-                                    selectedIcon = category.icon
+                                    selectedIcon = icon
                                     expanded = false
                                 }
                             )
@@ -207,7 +205,7 @@ fun PopupScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.End,
                 ) {
                     TextButton(
                         onClick = { onDismiss() },

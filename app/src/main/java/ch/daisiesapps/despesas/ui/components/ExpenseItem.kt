@@ -18,12 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
-import ch.daisiesapps.despesas.data.Expense
+import ch.daisiesapps.despesas.data.models.Expense
+import ch.daisiesapps.despesas.data.enums.SettingsKeys
+import ch.daisiesapps.despesas.data.repositories.SettingsRepository
 import java.util.Calendar
 
 @Preview
@@ -40,14 +43,14 @@ fun ExpenseItem(
     onMarkAsUnread: (() -> Unit)?,
     onDelete: (() -> Unit)?
 ) {
+    val context = LocalContext.current
     val calendar = Calendar.getInstance().apply {
         timeInMillis = expense.timestamp
     }
     val day = calendar.get(Calendar.DAY_OF_MONTH)
     //val month = calendar.get(Calendar.MONTH) + 1
 
-    // TODO - get currency from settings
-    val currency = "CHF"
+    val currency = SettingsRepository.getString(context, SettingsKeys.CURRENCY)
 
     Card(
         modifier = Modifier

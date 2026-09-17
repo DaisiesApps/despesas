@@ -1,11 +1,15 @@
-package ch.daisiesapps.despesas.data
+package ch.daisiesapps.despesas.data.repositories
 
 import android.content.Context
 import androidx.core.content.edit
+import ch.daisiesapps.despesas.data.models.Expense
 import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 
 object ExpenseRepository {
-    private const val PREFS_NAME = "widget"
+    private const val PREFS_NAME = "despesas"
     private const val KEY_EXPENSES = "expenses"
 
     fun getExpenses(context: Context): List<Expense> {
@@ -16,6 +20,15 @@ object ExpenseRepository {
         } catch (_: Exception) {
             // TODO - Handle this issue (toast?)
             emptyList()
+        }
+    }
+
+    fun getExpensesForMonth(context: Context, yearMonth: YearMonth): List<Expense> {
+        return getExpenses(context).filter { expense ->
+            val expenseDate = Instant.ofEpochMilli(expense.timestamp)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
+            YearMonth.from(expenseDate) == yearMonth
         }
     }
 

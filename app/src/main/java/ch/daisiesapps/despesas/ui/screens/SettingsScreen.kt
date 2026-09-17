@@ -12,13 +12,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 
+@Composable
 @Preview
-@Composable
-private fun SettingsScreenPreview() {
-    SettingsScreen()
-}
-
-@Composable
 fun SettingsScreen() {
     Box(
         modifier = Modifier.fillMaxSize().padding(16.dp),
