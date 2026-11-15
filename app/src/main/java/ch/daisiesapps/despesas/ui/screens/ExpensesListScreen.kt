@@ -1,21 +1,21 @@
 package ch.daisiesapps.despesas.ui.screens
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,9 +40,14 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+@Preview()
 @Composable
-@Preview(widthDp = 400, heightDp = 700)
-fun ExpensesScreenList() {
+fun ExpensesListScreenPreview() {
+    ExpensesListScreen { }
+}
+
+@Composable
+fun ExpensesListScreen(onAddClick: () -> Unit) {
     val context = LocalContext.current
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
     var expenses by remember { mutableStateOf(ExpenseRepository.getExpenses(context)) }
@@ -68,59 +73,71 @@ fun ExpensesScreenList() {
     val currentMonthDisplay = currentMonth.format(formatter)
         .replaceFirstChar { it.uppercase() }
 
-
     val unreadExpenses = expenses.filter { !it.isRead }
     val readExpenses = expenses.filter { it.isRead }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            IconButton(
-                onClick = { currentMonth = currentMonth.minusMonths(1) },
-                modifier = Modifier.align(Alignment.CenterStart)
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onAddClick,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.ChevronLeft,
+                    imageVector = Icons.Filled.Add,
                     contentDescription = "Previous"
                 )
             }
-
-            Text(
-                text = currentMonthDisplay,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.align(Alignment.Center)
-            )
-
-            IconButton(
-                onClick = { currentMonth = currentMonth.plusMonths(1) },
-                modifier = Modifier.align(Alignment.CenterEnd)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.ChevronRight,
-                    contentDescription = "Next"
-                )
-            }
         }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            contentPadding = innerPadding
+        ) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {
+                    IconButton(
+                        onClick = { currentMonth = currentMonth.minusMonths(1) },
+                        modifier = Modifier.align(Alignment.CenterStart)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ChevronLeft,
+                            contentDescription = "Previous"
+                        )
+                    }
 
-        if (expenses.isEmpty()) {
-            Box {
-                Text(
-                    text = stringResource(R.string.expenses_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    Text(
+                        text = currentMonthDisplay,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+
+                    IconButton(
+                        onClick = { currentMonth = currentMonth.plusMonths(1) },
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = "Next"
+                        )
+                    }
+                }
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
+
+            if (expenses.isEmpty()) {
+                item {
+                    Box(modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)){
+                    Text(
+                        text = stringResource(R.string.expenses_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.Center)
+                    )}
+                }
+            } else {
                 item {
                     Text(
                         text = stringResource(R.string.unread_expenses),
@@ -187,6 +204,4 @@ fun ExpensesScreenList() {
             }
         }
     }
-
-
 }

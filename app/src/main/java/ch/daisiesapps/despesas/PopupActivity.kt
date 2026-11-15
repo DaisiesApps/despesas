@@ -6,7 +6,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import ch.daisiesapps.despesas.data.models.Expense
 import ch.daisiesapps.despesas.data.repositories.ExpenseRepository
-import ch.daisiesapps.despesas.ui.screens.CreateExpensePopup
+import ch.daisiesapps.despesas.ui.popups.CreateExpensePopup
 
 class PopupActivity : androidx.activity.ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,6 +32,7 @@ class PopupActivity : androidx.activity.ComponentActivity() {
             description = description,
             timestamp = System.currentTimeMillis()
         )
+
         ExpenseRepository.saveExpense(this, expense)
 
         Toast.makeText(this, getString(R.string.dialog_confirmed_toast), Toast.LENGTH_SHORT).apply {

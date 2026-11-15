@@ -1,9 +1,11 @@
 package ch.daisiesapps.despesas.ui.layout
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
@@ -19,9 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,24 +32,31 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ch.daisiesapps.despesas.R
-import ch.daisiesapps.despesas.ui.screens.ExpensesScreenList
 import ch.daisiesapps.despesas.ui.navigation.Screen
+import ch.daisiesapps.despesas.ui.screens.CreateExpenseScreen
+import ch.daisiesapps.despesas.ui.screens.ExpensesListScreen
 import ch.daisiesapps.despesas.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview
+fun AppLayoutPreview() {
+    AppLayout()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 fun AppLayout() {
     val navController = rememberNavController()
+
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
     val items = listOf(Screen.Home, Screen.Settings)
     val icons = listOf(Icons.Default.Home, Icons.Default.Settings)
 
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val mainRoutes = setOf(Screen.Home.route, Screen.Settings.route)
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -77,25 +86,64 @@ fun AppLayout() {
             topBar = {
                 TopAppBar(
                     title = {
-                        val titleRes = items.find { it.route == currentRoute }?.titleRes
-                        Text(titleRes?.let { stringResource(it) } ?: "")
+                        Text(titleFor(currentRoute))
                     },
                     navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.menu_description))
+                        if (currentRoute in mainRoutes) {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                Icon(
+                                    Icons.Default.Menu,
+                                    contentDescription = stringResource(R.string.menu_description)
+                                )
+                            }
+                        } else {
+                            IconButton(onClick = { navController.popBackStack() }) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Retour" // TODO - Put in resources
+                                )
+                            }
                         }
                     }
                 )
             }
         ) { innerPadding ->
-            NavHost(
-                navController = navController,
-                startDestination = Screen.Home.route,
-                modifier = Modifier.padding(innerPadding)
-            ) {
-                composable(Screen.Home.route) { ExpensesScreenList() }
-                composable(Screen.Settings.route) { SettingsScreen() }
+            if (LocalInspectionMode.current) {
+                Column(
+                    modifier = Modifier.padding(innerPadding)
+                ) {
+                    ExpensesListScreen { }
+                }
+            } else {
+                NavHost(
+                    navController = navController,
+                    startDestination = Screen.Home.route,
+                    modifier = Modifier.padding(innerPadding)
+                ) {
+                    composable(Screen.Home.route) {
+                        ExpensesListScreen(
+                            onAddClick = {
+                                navController.navigate(Screen.Add.route)
+                            }
+                        )
+                    }
+                    composable(Screen.Settings.route) { SettingsScreen() }
+                    composable(Screen.Add.route) {
+                        CreateExpenseScreen(
+                            onConfirmation = { _, _, _ ->
+
+                            })
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun titleFor(route: String?) = when (route) {
+    Screen.Home.route -> stringResource(R.string.nav_home)
+    Screen.Settings.route -> stringResource(R.string.nav_settings)
+    Screen.Add.route -> stringResource(R.string.nav_add)
+    else -> ""
 }

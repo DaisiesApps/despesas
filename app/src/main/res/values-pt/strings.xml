@@ -8,6 +8,7 @@
     <!-- Navigation -->
     <string name="nav_home">Accueil</string>
     <string name="nav_settings">Paramètres</string>
+    <string name="nav_add">Ajouter une dépense</string>
     <string name="menu_description">Menu</string>
 
     <!-- Liste des dépenses -->
@@ -25,9 +26,9 @@
     <string name="dialog_amount_label">Montant</string>
     <string name="dialog_description_label">Description (optionnel)</string>
     <string name="dialog_dismiss">Annuler</string>
-    <string name="dialog_confirm">Confirmer</string>
+    <string name="dialog_save">Sauvegarder</string>
     <string name="dialog_placeholder">Sélectionner</string>
-    <string name="dialog_confirmed_toast">Confirmé !</string>
+    <string name="dialog_confirmed_toast">La dépense a bien été ajoutée</string>
 
     <!-- Catégories -->
     <string name="category_food">Alimentation</string>
@@ -37,4 +38,7 @@
 
     <!-- Settings -->
     <string name="settings_screen_placeholder">Écran des paramètres</string>
+    <string name="mark_as_read">Marquer comme lu</string>
+    <string name="mark_as_unread">Marquer comme non-lu</string>
+    <string name="delete">Supprimer</string>
 </resources>

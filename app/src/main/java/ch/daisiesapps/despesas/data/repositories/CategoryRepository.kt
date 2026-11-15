@@ -11,7 +11,7 @@ object CategoryRepository {
             Category(1, context.getString(R.string.category_food), CategoryIcon.Food),
             Category(2, context.getString(R.string.category_transport), CategoryIcon.Transport),
             Category(3, context.getString(R.string.category_leisure), CategoryIcon.Leisure),
-            Category(4, context.getString(R.string.category_health), CategoryIcon.Transport)
+            Category(4, context.getString(R.string.category_health), CategoryIcon.Health)
         )
 
         return categories

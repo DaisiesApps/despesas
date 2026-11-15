@@ -29,7 +29,7 @@ import ch.daisiesapps.despesas.data.enums.SettingsKeys
 import ch.daisiesapps.despesas.data.repositories.SettingsRepository
 import java.util.Calendar
 
-@Preview
+@Preview(widthDp = 500)
 @Composable
 private fun ExpenseItemPreview() {
     val expense = remember { Expense("category", "description", 12.35, 12567000L, false) }
@@ -64,49 +64,76 @@ fun ExpenseItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.padding(start = 6.dp, end = 12.dp), verticalArrangement = Arrangement.SpaceAround) {
-                Text(
-                    day.toString(),
-                    style = MaterialTheme.typography.titleLarge
-                )
-            }
             Column {
-                Text(
-                    expense.category,
-                    style = MaterialTheme.typography.titleMedium,
-                    textDecoration = if (expense.isRead) TextDecoration.LineThrough else TextDecoration.None
-                )
-                Text(
-                    expense.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    textDecoration = if (expense.isRead) TextDecoration.LineThrough else TextDecoration.None
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        modifier = Modifier.padding(start = 6.dp, end = 24.dp),
+                        verticalArrangement = Arrangement.SpaceAround,
+                    ) {
+                        Text(
+                            day.toString(),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+
+                            Column(modifier = Modifier.padding(end = 12.dp)) {
+                                Text(
+                                    expense.category,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    textDecoration = if (expense.isRead) TextDecoration.LineThrough else TextDecoration.None
+                                )
+                            }
+                            Column {
+                                Text(
+                                    stringResource(
+                                        R.string.amount_display,
+                                        currency,
+                                        expense.amount
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+                        Row {
+                            Text(
+                                expense.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                textDecoration = if (expense.isRead) TextDecoration.LineThrough else TextDecoration.None
+                            )
+                        }
+                    }
+                }
             }
-            Column {
-                Text(
-                    stringResource(R.string.amount_display, currency, expense.amount),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
+
             Column {
                 Row {
                     if (onMarkAsRead != null) {
                         IconButton(onClick = onMarkAsRead) {
-                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.mark_as_read))
+                            Icon(
+                                Icons.Default.Check,
+                                contentDescription = stringResource(R.string.mark_as_read)
+                            )
                         }
                     }
 
                     if (onMarkAsUnread != null) {
                         IconButton(onClick = onMarkAsUnread) {
-                            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(
-                                R.string.mark_as_unread
-                            ))
+                            Icon(
+                                Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(
+                                    R.string.mark_as_unread
+                                )
+                            )
                         }
                     }
 
                     if (onDelete != null) {
                         IconButton(onClick = onDelete) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.delete)
+                            )
                         }
                     }
                 }
