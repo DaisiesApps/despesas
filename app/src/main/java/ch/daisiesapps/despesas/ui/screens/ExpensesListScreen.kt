@@ -1,6 +1,8 @@
 package ch.daisiesapps.despesas.ui.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,73 +10,47 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.daisiesapps.despesas.R
-import ch.daisiesapps.despesas.data.repositories.ExpenseRepository
+import ch.daisiesapps.despesas.data.models.Expense
+import ch.daisiesapps.despesas.data.viewModels.ExpenseListEvent
+import ch.daisiesapps.despesas.data.viewModels.ExpenseListViewModel
 import ch.daisiesapps.despesas.ui.components.ExpenseItem
+import ch.daisiesapps.despesas.ui.components.MonthSelector
+import org.koin.androidx.compose.koinViewModel
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-@Preview()
+@Preview
 @Composable
 fun ExpensesListScreenPreview() {
     ExpensesListScreen { }
 }
 
 @Composable
-fun ExpensesListScreen(onAddClick: () -> Unit) {
-    val context = LocalContext.current
+fun ExpensesListScreen(
+    viewModel: ExpenseListViewModel = koinViewModel(),
+    onAddClick: () -> Unit
+) {
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
-    var expenses by remember { mutableStateOf(ExpenseRepository.getExpenses(context)) }
 
-    LaunchedEffect(currentMonth) {
-        expenses = ExpenseRepository.getExpensesForMonth(context, currentMonth)
-    }
-
-    // Reload list every time this screen becomes visible
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                expenses = ExpenseRepository.getExpensesForMonth(context, currentMonth)
-            }
-        }
-
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val formatter = remember { DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()) }
-    val currentMonthDisplay = currentMonth.format(formatter)
-        .replaceFirstChar { it.uppercase() }
-
-    val unreadExpenses = expenses.filter { !it.isRead }
-    val readExpenses = expenses.filter { it.isRead }
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
         floatingActionButton = {
@@ -88,119 +64,115 @@ fun ExpensesListScreen(onAddClick: () -> Unit) {
             }
         }
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            contentPadding = innerPadding
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
         ) {
+            MonthSelector(
+                currentMonth,
+                { currentMonth = currentMonth.minusMonths(1) },
+                { currentMonth = currentMonth.plusMonths(1) }
+            )
+
+            when {
+                state.isLoading -> CircularProgressIndicator()
+                state.expenses.isEmpty() -> EmptyList()
+                else -> ExpensesList(
+                    innerPadding,
+                    state.expenses,
+                    markToggled = { expense ->
+                        viewModel.onEvent(ExpenseListEvent.MarkToggled(expense))
+                    },
+                    delete = { expense ->
+                        viewModel.onEvent(ExpenseListEvent.DeleteRequested(expense))
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyList() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.expenses_empty),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.Center)
+        )
+    }
+}
+
+@Composable
+fun ExpensesList(
+    padding: PaddingValues,
+    expenses: List<Expense>,
+    markToggled: (expense: Expense) -> Unit,
+    delete: (expense: Expense) -> Unit
+) {
+    val unreadExpenses = expenses.filter { !it.isRead }
+    val readExpenses = expenses.filter { it.isRead }
+
+    LazyColumn(
+        contentPadding = padding
+    ) {
+        if (unreadExpenses.isNotEmpty()) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    IconButton(
-                        onClick = { currentMonth = currentMonth.minusMonths(1) },
-                        modifier = Modifier.align(Alignment.CenterStart)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronLeft,
-                            contentDescription = "Previous"
-                        )
-                    }
-
-                    Text(
-                        text = currentMonthDisplay,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-
-                    IconButton(
-                        onClick = { currentMonth = currentMonth.plusMonths(1) },
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = "Next"
-                        )
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.unread_expenses),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
             }
 
-            if (expenses.isEmpty()) {
-                item {
-                    Box(modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)){
-                    Text(
-                        text = stringResource(R.string.expenses_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.Center)
-                    )}
-                }
-            } else {
-                item {
-                    Text(
-                        text = stringResource(R.string.unread_expenses),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
+            items(unreadExpenses, key = { it.timestamp }) { expense ->
+                ExpenseItem(
+                    expense = expense,
+                    onMarkToggle = { markToggled(expense) },
+                    onDelete = null
+                )
+            }
+        } else {
+            item {
+                Text(
+                    text = stringResource(R.string.no_unread_expense)
+                )
+            }
+        }
 
-                if (unreadExpenses.isNotEmpty()) {
-                    items(unreadExpenses, key = { it.timestamp }) { expense ->
-                        ExpenseItem(
-                            expense = expense,
-                            onMarkAsRead = {
-                                ExpenseRepository.markAsRead(context, expense)
-                                expenses = ExpenseRepository.getExpenses(context)
-                            },
-                            onMarkAsUnread = null,
-                            onDelete = null
-                        )
-                    }
-                } else {
-                    item {
-                        Text(
-                            text = stringResource(R.string.no_unread_expense)
-                        )
-                    }
-                }
+        item {
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+        }
 
-                item {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                }
+        if (readExpenses.isNotEmpty()) {
+            item {
+                Text(
+                    text = stringResource(R.string.read_expenses),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
 
-                if (readExpenses.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = stringResource(R.string.read_expenses),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
-                    items(readExpenses, key = { it.timestamp }) { expense ->
-                        ExpenseItem(
-                            expense = expense,
-                            onMarkAsRead = null,
-                            onMarkAsUnread = {
-                                ExpenseRepository.markAsUnread(context, expense)
-                                expenses = ExpenseRepository.getExpenses(context)
-                            },
-                            onDelete = {
-                                ExpenseRepository.deleteExpense(context, expense)
-                                expenses = ExpenseRepository.getExpenses(context)
-                            },
-                        )
-                    }
-                } else {
-                    item {
-                        Text(
-                            text = stringResource(R.string.no_read_expense)
-                        )
-                    }
-                }
+            items(readExpenses, key = { it.timestamp }) { expense ->
+                ExpenseItem(
+                    expense = expense,
+                    onMarkToggle = { markToggled(expense) },
+                    onDelete = { delete(expense) },
+                )
+            }
+        } else {
+            item {
+                Text(
+                    text = stringResource(R.string.no_read_expense)
+                )
             }
         }
     }

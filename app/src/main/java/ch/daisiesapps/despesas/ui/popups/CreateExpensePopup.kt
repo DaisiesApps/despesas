@@ -14,20 +14,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import ch.daisiesapps.despesas.R
-import ch.daisiesapps.despesas.ui.components.CreateExpenseForm
+import ch.daisiesapps.despesas.ui.components.CreateExpenseContent
 
 @Preview(widthDp = 360, heightDp = 400)
 @Composable
 private fun CreateExpensePopupPreview() {
-    CreateExpensePopup(
-        { }, { _, _, _ -> },
-    )
+    CreateExpensePopup { }
 }
 
 @Composable
 fun CreateExpensePopup(
     onDismiss: () -> Unit,
-    onConfirmation: (category: String, amount: Double, description: String) -> Unit,
 ) {
     Dialog(onDismissRequest = { onDismiss() }) {
         Card(
@@ -47,10 +44,9 @@ fun CreateExpensePopup(
                 style = MaterialTheme.typography.titleLarge
             )
 
-            CreateExpenseForm(
-                onConfirmation = onConfirmation,
-                onDismiss = onDismiss,
-                hasCancelButton = true
+            CreateExpenseContent(
+                onSaved = onDismiss,
+                onCancel = onDismiss
             )
         }
     }

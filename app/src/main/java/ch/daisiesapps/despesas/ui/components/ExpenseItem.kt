@@ -32,15 +32,14 @@ import java.util.Calendar
 @Preview(widthDp = 500)
 @Composable
 private fun ExpenseItemPreview() {
-    val expense = remember { Expense("category", "description", 12.35, 12567000L, false) }
-    ExpenseItem(expense, {}, {}, {})
+    val expense = remember { Expense("category", "description", "12.35", 12567000.0, 1234) }
+    ExpenseItem(expense, {}, {})
 }
 
 @Composable
 fun ExpenseItem(
     expense: Expense,
-    onMarkAsRead: (() -> Unit)?,
-    onMarkAsUnread: (() -> Unit)?,
+    onMarkToggle: () -> Unit,
     onDelete: (() -> Unit)?
 ) {
     val context = LocalContext.current
@@ -48,8 +47,6 @@ fun ExpenseItem(
         timeInMillis = expense.timestamp
     }
     val day = calendar.get(Calendar.DAY_OF_MONTH)
-    //val month = calendar.get(Calendar.MONTH) + 1
-
     val currency = SettingsRepository.getString(context, SettingsKeys.CURRENCY)
 
     Card(
@@ -109,8 +106,16 @@ fun ExpenseItem(
 
             Column {
                 Row {
-                    if (onMarkAsRead != null) {
-                        IconButton(onClick = onMarkAsRead) {
+                    if (expense.isRead) {
+                        IconButton(onClick = onMarkToggle) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(
+                                    R.string.mark_as_unread
+                                )
+                            )
+                        }
+                    } else {
+                        IconButton(onClick = onMarkToggle) {
                             Icon(
                                 Icons.Default.Check,
                                 contentDescription = stringResource(R.string.mark_as_read)
@@ -118,18 +123,8 @@ fun ExpenseItem(
                         }
                     }
 
-                    if (onMarkAsUnread != null) {
-                        IconButton(onClick = onMarkAsUnread) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(
-                                    R.string.mark_as_unread
-                                )
-                            )
-                        }
-                    }
-
-                    if (onDelete != null) {
-                        IconButton(onClick = onDelete) {
+                    onDelete?.let {
+                        IconButton(onClick = it) {
                             Icon(
                                 Icons.Default.Delete,
                                 contentDescription = stringResource(R.string.delete)

@@ -130,9 +130,8 @@ fun AppLayout() {
                     composable(Screen.Settings.route) { SettingsScreen() }
                     composable(Screen.Add.route) {
                         CreateExpenseScreen(
-                            onConfirmation = { _, _, _ ->
-
-                            })
+                            onDismiss = { navController.popBackStack() }
+                        )
                     }
                 }
             }
