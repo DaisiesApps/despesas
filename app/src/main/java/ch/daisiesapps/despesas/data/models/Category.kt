@@ -1,6 +1,6 @@
 package ch.daisiesapps.despesas.data.models
 
-import ch.daisiesapps.despesas.data.enums.CategoryIcon
+import ch.daisiesapps.despesas.ui.CategoryIcon
 import kotlinx.serialization.Serializable
 
 @Serializable

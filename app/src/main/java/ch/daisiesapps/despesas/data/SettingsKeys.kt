@@ -1,4 +1,4 @@
-package ch.daisiesapps.despesas.data.enums
+package ch.daisiesapps.despesas.data
 
 object SettingsKeys {
     const val CURRENCY = "currency"

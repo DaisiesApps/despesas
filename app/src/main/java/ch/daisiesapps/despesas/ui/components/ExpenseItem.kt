@@ -18,36 +18,40 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.data.models.Expense
-import ch.daisiesapps.despesas.data.enums.SettingsKeys
-import ch.daisiesapps.despesas.data.repositories.SettingsRepository
 import java.util.Calendar
 
 @Preview(widthDp = 500)
 @Composable
 private fun ExpenseItemPreview() {
-    val expense = remember { Expense("category", "description", "12.35", 12567000.0, 1234) }
-    ExpenseItem(expense, {}, {})
+    val expense = remember {
+        Expense(
+            "1234",
+            "leisure",
+            "description",
+            12567000.0,
+            1234
+        )
+    }
+    ExpenseItem(expense, {}, {}, "CHF")
 }
 
 @Composable
 fun ExpenseItem(
     expense: Expense,
-    onMarkToggle: () -> Unit,
-    onDelete: (() -> Unit)?
+    toggleRead: () -> Unit,
+    onDelete: (() -> Unit)?,
+    currency: String
 ) {
-    val context = LocalContext.current
     val calendar = Calendar.getInstance().apply {
         timeInMillis = expense.timestamp
     }
     val day = calendar.get(Calendar.DAY_OF_MONTH)
-    val currency = SettingsRepository.getString(context, SettingsKeys.CURRENCY)
 
     Card(
         modifier = Modifier
@@ -77,7 +81,7 @@ fun ExpenseItem(
 
                             Column(modifier = Modifier.padding(end = 12.dp)) {
                                 Text(
-                                    expense.category,
+                                    expense.categoryId, // TODO - Use Room relations to get category name
                                     style = MaterialTheme.typography.titleMedium,
                                     textDecoration = if (expense.isRead) TextDecoration.LineThrough else TextDecoration.None
                                 )
@@ -106,20 +110,19 @@ fun ExpenseItem(
 
             Column {
                 Row {
-                    if (expense.isRead) {
-                        IconButton(onClick = onMarkToggle) {
+                    IconButton(onClick = toggleRead) {
+                        if (expense.isRead) {
                             Icon(
                                 Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(
                                     R.string.mark_as_unread
                                 )
                             )
-                        }
-                    } else {
-                        IconButton(onClick = onMarkToggle) {
+                        } else {
                             Icon(
                                 Icons.Default.Check,
                                 contentDescription = stringResource(R.string.mark_as_read)
                             )
+
                         }
                     }
 

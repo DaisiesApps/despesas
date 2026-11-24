@@ -98,10 +98,10 @@ class CreateExpenseViewModel(
             _state.update { it.copy(isSaving = true, saveError = null) }
 
             try {
-                expenseRepository.save(
+                expenseRepository.insert(
                     Expense(
                         id = UUID.randomUUID().toString(),
-                        category = (category as Valid).value,
+                        categoryId = (category as Valid).value,
                         description = s.description.value.trim(),
                         amount = (amount as Valid).value,
                         timestamp = System.currentTimeMillis(),

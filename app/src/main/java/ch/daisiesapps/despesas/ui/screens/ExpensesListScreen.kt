@@ -10,14 +10,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,8 +34,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.daisiesapps.despesas.R
+import ch.daisiesapps.despesas.data.events.ExpenseListEvent
 import ch.daisiesapps.despesas.data.models.Expense
-import ch.daisiesapps.despesas.data.viewModels.ExpenseListEvent
 import ch.daisiesapps.despesas.data.viewModels.ExpenseListViewModel
 import ch.daisiesapps.despesas.ui.components.ExpenseItem
 import ch.daisiesapps.despesas.ui.components.MonthSelector
@@ -49,7 +54,7 @@ fun ExpensesListScreen(
     onAddClick: () -> Unit
 ) {
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
-
+    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -62,7 +67,8 @@ fun ExpensesListScreen(
                     contentDescription = "Previous"
                 )
             }
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -81,13 +87,36 @@ fun ExpensesListScreen(
                 else -> ExpensesList(
                     innerPadding,
                     state.expenses,
-                    markToggled = { expense ->
-                        viewModel.onEvent(ExpenseListEvent.MarkToggled(expense))
+                    toggleRead = { expense ->
+                        viewModel.onEvent(ExpenseListEvent.ToggleRead(expense))
                     },
                     delete = { expense ->
                         viewModel.onEvent(ExpenseListEvent.DeleteRequested(expense))
                     }
                 )
+            }
+
+            state.toDelete?.let { _ ->
+                AlertDialog(
+                    onDismissRequest = { viewModel.onEvent(ExpenseListEvent.DeleteCancelled) },
+                    confirmButton = {
+                        TextButton(onClick = { viewModel.onEvent(ExpenseListEvent.DeleteConfirmed) }) {
+                            Text("Supprimer")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { viewModel.onEvent(ExpenseListEvent.DeleteCancelled) }) {
+                            Text("Annuler")
+                        }
+                    }
+                )
+            }
+
+            state.error?.let { message ->
+                LaunchedEffect(message) {
+                    snackbarHostState.showSnackbar(message)
+                    viewModel.onEvent(ExpenseListEvent.ErrorDismissed)
+                }
             }
         }
     }
@@ -113,7 +142,7 @@ fun EmptyList() {
 fun ExpensesList(
     padding: PaddingValues,
     expenses: List<Expense>,
-    markToggled: (expense: Expense) -> Unit,
+    toggleRead: (expense: Expense) -> Unit,
     delete: (expense: Expense) -> Unit
 ) {
     val unreadExpenses = expenses.filter { !it.isRead }
@@ -135,8 +164,9 @@ fun ExpensesList(
             items(unreadExpenses, key = { it.timestamp }) { expense ->
                 ExpenseItem(
                     expense = expense,
-                    onMarkToggle = { markToggled(expense) },
-                    onDelete = null
+                    toggleRead = { toggleRead(expense) },
+                    onDelete = null,
+                    currency = "CHF"
                 )
             }
         } else {
@@ -164,8 +194,9 @@ fun ExpensesList(
             items(readExpenses, key = { it.timestamp }) { expense ->
                 ExpenseItem(
                     expense = expense,
-                    onMarkToggle = { markToggled(expense) },
+                    toggleRead = { toggleRead(expense) },
                     onDelete = { delete(expense) },
+                    currency = "CHF"
                 )
             }
         } else {

@@ -11,7 +11,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,13 +33,10 @@ fun CreateExpenseContent(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    // Garde toujours la dernière lambda, sans relancer le collecteur
-    val currentOnSaved by rememberUpdatedState(onSaved)
-
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                CreateExpenseEffect.Saved -> currentOnSaved()
+                CreateExpenseEffect.Saved -> onSaved()
             }
         }
     }
@@ -67,14 +63,14 @@ private fun CreateExpenseForm(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         FormTextField(
-            label = "Montant123",
+            label = stringResource(R.string.dialog_amount_label),
             field = state.amount,
             onChange = { onEvent(CreateExpenseEvent.AmountChanged(it)) },
             keyboardType = KeyboardType.Decimal
         )
 
         CategoryDropdown(
-           state.categories,
+            state.categories,
             state.selectedCategory,
             onSelected = { onEvent(CreateExpenseEvent.CategorySelected(it.id)) },
             errorMessage = state.category.error,
@@ -82,7 +78,7 @@ private fun CreateExpenseForm(
         )
 
         FormTextField(
-            label = "Description",
+            label = stringResource(R.string.dialog_description_label),
             field = state.description,
             onChange = { onEvent(CreateExpenseEvent.DescriptionChanged(it)) }
         )

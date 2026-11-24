@@ -2,6 +2,7 @@ package ch.daisiesapps.despesas.data.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ch.daisiesapps.despesas.data.events.ExpenseListEvent
 import ch.daisiesapps.despesas.data.models.Expense
 import ch.daisiesapps.despesas.data.repositories.ExpenseRepository
 import ch.daisiesapps.despesas.data.uiStates.ExpenseListUiState
@@ -14,14 +15,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-sealed interface ExpenseListEvent {
-    data class DeleteRequested(val expense: Expense) : ExpenseListEvent
-    data class MarkToggled(val expense: Expense) : ExpenseListEvent
-    data object DeleteConfirmed : ExpenseListEvent
-    data object DeleteCancelled : ExpenseListEvent
-    data object ErrorDismissed : ExpenseListEvent
-}
-
 class ExpenseListViewModel(
     private val repository: ExpenseRepository
 ) : ViewModel() {
@@ -33,11 +26,13 @@ class ExpenseListViewModel(
     private val local = MutableStateFlow(Local())
 
     val state: StateFlow<ExpenseListUiState> = combine(
-        repository.observeExpenses(),
+        repository.observeAll(),
         local,
-    ) { expenses, _ ->
+    ) { expenses, local ->
         ExpenseListUiState(
             expenses = expenses,
+            toDelete = local.toDelete,
+            error = local.error,
             isLoading = false
         )
     }.stateIn(
@@ -51,7 +46,7 @@ class ExpenseListViewModel(
             is ExpenseListEvent.DeleteRequested ->
                 local.update { it.copy(toDelete = event.expense) }
 
-            is ExpenseListEvent.MarkToggled -> mark(event.expense)
+            is ExpenseListEvent.ToggleRead -> toggleRead(event.expense)
 
             ExpenseListEvent.DeleteCancelled ->
                 local.update { it.copy(toDelete = null) }
@@ -60,7 +55,6 @@ class ExpenseListViewModel(
 
             ExpenseListEvent.ErrorDismissed ->
                 local.update { it.copy(error = null) }
-
         }
     }
 
@@ -70,7 +64,7 @@ class ExpenseListViewModel(
 
         viewModelScope.launch {
             try {
-                repository.deleteExpense(target)
+                repository.delete(target)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -79,10 +73,10 @@ class ExpenseListViewModel(
         }
     }
 
-    private fun mark(expense: Expense) {
+    private fun toggleRead(expense: Expense) {
         viewModelScope.launch {
             try {
-                repository.setRead(expense, !expense.isRead)
+                repository.toggleRead(expense)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
