@@ -1,6 +1,8 @@
 package ch.daisiesapps.despesas.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -18,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.data.models.Category
 
@@ -32,54 +35,61 @@ fun CategoryDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
+    Column(
         modifier = modifier
     ) {
-        OutlinedTextField(
-            value = selected?.name ?: stringResource(R.string.dialog_placeholder),
-            onValueChange = {},
-            label = { Text(stringResource(R.string.dialog_category_label)) },
-            singleLine = true,
-            readOnly = true,
-            leadingIcon = selected?.let {
-                {
-                    Icon(
-                        imageVector = it.icon.imageVector,
-                        contentDescription = null
-                    )
-                }
-            },
-            textStyle = MaterialTheme.typography.bodyLarge,
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            isError = errorMessage != null,
-            supportingText = errorMessage?.let { { Text(it) } },
-            modifier = modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
+        Text(
+            stringResource(R.string.dialog_category_label),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(bottom = 8.dp),
         )
-
-        ExposedDropdownMenu(
+        ExposedDropdownMenuBox(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onExpandedChange = { expanded = it },
         ) {
-            categories.forEach { category ->
-                val icon = category.icon.imageVector
-
-                DropdownMenuItem(
-                    text = { Text(category.name) },
-                    leadingIcon = {
+            OutlinedTextField(
+                value = selected?.name ?: stringResource(R.string.dialog_placeholder),
+                onValueChange = {},
+                singleLine = true,
+                readOnly = true,
+                leadingIcon = selected?.let {
+                    {
                         Icon(
-                            imageVector = icon,
+                            imageVector = it.icon.imageVector,
                             contentDescription = null
                         )
-                    },
-                    onClick = {
-                        onSelected(category)
-                        expanded = false
                     }
-                )
+                },
+                textStyle = MaterialTheme.typography.bodyLarge,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                isError = errorMessage != null,
+                supportingText = errorMessage?.let { { Text(it) } },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+            )
+
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                categories.forEach { category ->
+                    val icon = category.icon.imageVector
+
+                    DropdownMenuItem(
+                        text = { Text(category.name) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null
+                            )
+                        },
+                        onClick = {
+                            onSelected(category)
+                            expanded = false
+                        }
+                    )
+                }
             }
         }
     }

@@ -1,8 +1,10 @@
 package ch.daisiesapps.despesas.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,21 +22,22 @@ fun FormTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true
 ) {
-    OutlinedTextField(
-        value = field.value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        isError = field.error != null,
-        supportingText = { field.error?.let { Text(it) } },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        singleLine = singleLine,
+    Column(
         modifier = modifier
-            .padding(
-                start = 16.dp,
-                top = 0.dp,
-                end = 16.dp,
-                bottom = 16.dp
-            )
-            .fillMaxWidth()
-    )
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        OutlinedTextField(
+            value = field.value,
+            onValueChange = onChange,
+            isError = field.error != null,
+            supportingText = field.error?.let { { Text(it) } },
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            singleLine = singleLine,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }

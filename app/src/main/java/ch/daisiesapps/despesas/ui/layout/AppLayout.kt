@@ -52,8 +52,8 @@ fun AppLayout() {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    val items = listOf(Screen.Home, Screen.Settings)
-    val icons = listOf(Icons.Default.Home, Icons.Default.Settings)
+    val drawerItems = listOf(Screen.Home, Screen.Settings)
+    val drawerIcons = listOf(Icons.Default.Home, Icons.Default.Settings)
 
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val mainRoutes = setOf(Screen.Home.route, Screen.Settings.route)
@@ -63,10 +63,10 @@ fun AppLayout() {
         drawerContent = {
             ModalDrawerSheet {
                 Spacer(modifier = Modifier.height(12.dp))
-                items.forEachIndexed { index, screen ->
+                drawerItems.forEachIndexed { index, screen ->
                     NavigationDrawerItem(
                         label = { Text(stringResource(screen.titleRes)) },
-                        icon = { Icon(icons[index], contentDescription = null) },
+                        icon = { Icon(drawerIcons[index], contentDescription = null) },
                         selected = currentRoute == screen.route,
                         onClick = {
                             navController.navigate(screen.route) {

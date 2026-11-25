@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Despesas</string>
+    <string name="app_name" translatable="false">Despesas</string>
     <string name="widget_description">Widget pour la saisie rapide d\'une dépense</string>
 
     <!-- Widget -->
@@ -14,7 +14,7 @@
     <!-- Liste des dépenses -->
     <string name="expenses_title">Mes dépenses</string>
     <string name="expenses_empty">Aucune dépense</string>
-    <string name="amount_display">%1$s %2$s</string>
+    <string name="amount_display" translatable="false">%1$s %2$s</string>
     <string name="unread_expenses">Non-lues</string>
     <string name="no_unread_expense">Aucune dépense non-lue</string>
     <string name="read_expenses">Lues</string>
@@ -30,6 +30,10 @@
     <string name="dialog_placeholder">Sélectionner</string>
     <string name="dialog_confirmed_toast">La dépense a bien été ajoutée</string>
 
+    <string name="delete_expense_title">Supprimer cette dépense ?</string>
+    <string name="delete_expense_message">La dépense de %1$s %2$.2f sera supprimée définitivement.</string>
+    <string name="cancel">Annuler</string>
+
     <!-- Catégories -->
     <string name="category_food">Alimentation</string>
     <string name="category_transport">Transport</string>
@@ -40,6 +44,9 @@
     <string name="settings_screen_placeholder">Écran des paramètres</string>
     <string name="mark_as_read">Marquer comme lu</string>
     <string name="mark_as_unread">Marquer comme non-lu</string>
+    <string name="show_description">Afficher la description</string>
+    <string name="hide_description">Masquer la description</string>
+    <string name="edit">Editer</string>
     <string name="delete">Supprimer</string>
 
 </resources>

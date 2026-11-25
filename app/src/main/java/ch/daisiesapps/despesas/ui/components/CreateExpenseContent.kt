@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,13 +59,21 @@ private fun CreateExpenseForm(
     onCancel: (() -> Unit)? = null
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .padding(
+                start = 16.dp,
+                top = 0.dp,
+                end = 16.dp,
+                bottom = 0.dp
+            )
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         FormTextField(
             label = stringResource(R.string.dialog_amount_label),
             field = state.amount,
+            modifier = modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
             onChange = { onEvent(CreateExpenseEvent.AmountChanged(it)) },
             keyboardType = KeyboardType.Decimal
         )
@@ -74,12 +83,13 @@ private fun CreateExpenseForm(
             state.selectedCategory,
             onSelected = { onEvent(CreateExpenseEvent.CategorySelected(it.id)) },
             errorMessage = state.category.error,
-            modifier = Modifier.fillMaxWidth()
+            modifier = modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
         )
 
         FormTextField(
             label = stringResource(R.string.dialog_description_label),
             field = state.description,
+            modifier = modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
             onChange = { onEvent(CreateExpenseEvent.DescriptionChanged(it)) }
         )
 
@@ -88,18 +98,12 @@ private fun CreateExpenseForm(
             horizontalArrangement = Arrangement.End,
         ) {
             if (onCancel != null) {
-                TextButton(
-                    onClick = onCancel,
-                    modifier = modifier.padding(8.dp),
-                ) {
+                TextButton(onClick = onCancel) {
                     Text(stringResource(R.string.dialog_dismiss))
                 }
             }
 
-            TextButton(
-                onClick = { onEvent(CreateExpenseEvent.Submit) },
-                modifier = modifier.padding(8.dp),
-            ) {
+            Button(onClick = { onEvent(CreateExpenseEvent.Submit) }) {
                 Text(stringResource(R.string.dialog_save))
             }
         }

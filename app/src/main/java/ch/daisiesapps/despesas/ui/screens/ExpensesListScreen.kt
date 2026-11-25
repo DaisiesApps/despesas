@@ -1,5 +1,6 @@
 package ch.daisiesapps.despesas.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Deck
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
@@ -96,17 +99,32 @@ fun ExpensesListScreen(
                 )
             }
 
-            state.toDelete?.let { _ ->
+            state.toDelete?.let { expense ->
                 AlertDialog(
                     onDismissRequest = { viewModel.onEvent(ExpenseListEvent.DeleteCancelled) },
+                    icon = {
+                        Icon(Icons.Default.Delete, contentDescription = null)
+                    },
+                    title = {
+                        Text(stringResource(R.string.delete_expense_title))
+                    },
+                    text = {
+                        Text(
+                            stringResource(
+                                R.string.delete_expense_message,
+                                "CHF",
+                                expense.amount,
+                            )
+                        )
+                    },
                     confirmButton = {
                         TextButton(onClick = { viewModel.onEvent(ExpenseListEvent.DeleteConfirmed) }) {
-                            Text("Supprimer")
+                            Text(stringResource(R.string.delete))
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { viewModel.onEvent(ExpenseListEvent.DeleteCancelled) }) {
-                            Text("Annuler")
+                            Text(stringResource(R.string.cancel))
                         }
                     }
                 )
@@ -149,7 +167,8 @@ fun ExpensesList(
     val readExpenses = expenses.filter { it.isRead }
 
     LazyColumn(
-        contentPadding = padding
+        contentPadding = padding,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (unreadExpenses.isNotEmpty()) {
             item {
@@ -165,7 +184,8 @@ fun ExpensesList(
                 ExpenseItem(
                     expense = expense,
                     toggleRead = { toggleRead(expense) },
-                    onDelete = null,
+                    onDelete = { delete(expense) },
+                    onEdit = {},
                     currency = "CHF"
                 )
             }
@@ -196,6 +216,7 @@ fun ExpensesList(
                     expense = expense,
                     toggleRead = { toggleRead(expense) },
                     onDelete = { delete(expense) },
+                    onEdit = {},
                     currency = "CHF"
                 )
             }
