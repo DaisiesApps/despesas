@@ -22,6 +22,8 @@ fun FormTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true
 ) {
+    val errorText = field.error?.asString()
+
     Column(
         modifier = modifier
     ) {
@@ -34,7 +36,7 @@ fun FormTextField(
             value = field.value,
             onValueChange = onChange,
             isError = field.error != null,
-            supportingText = field.error?.let { { Text(it) } },
+            supportingText = { Text(errorText ?: " ") },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             singleLine = singleLine,
             modifier = Modifier.fillMaxWidth()

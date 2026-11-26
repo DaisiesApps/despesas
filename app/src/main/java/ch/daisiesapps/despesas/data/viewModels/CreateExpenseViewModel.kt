@@ -36,7 +36,6 @@ class CreateExpenseViewModel(
                 _state.update { state ->
                     state.copy(
                         categories = list,
-                        // garde la sélection si elle existe encore, sinon prend la première
                         category = state.category.copy(
                             value = state.category.value?.takeIf { id -> list.any { it.id == id } }
                         )
@@ -46,7 +45,7 @@ class CreateExpenseViewModel(
         }
     }
 
-    val decimalRegex = "^\\d*[.,]?\\d{0,2}$" // TODO - Move
+    val decimalRegex = "^\\d*[.,]?\\d{0,2}$" // TODO - Move ?
     val regex = Regex(decimalRegex)
 
     // Événement one-shot : "c'est sauvegardé"

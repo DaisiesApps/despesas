@@ -39,6 +39,7 @@
     <string name="category_transport">Transport</string>
     <string name="category_leisure">Loisirs</string>
     <string name="category_health">Santé</string>
+    <string name="category_other">Autres</string>
 
     <!-- Settings -->
     <string name="settings_screen_placeholder">Écran des paramètres</string>
@@ -48,4 +49,8 @@
     <string name="hide_description">Masquer la description</string>
     <string name="edit">Editer</string>
     <string name="delete">Supprimer</string>
+    <string name="amount_required">Le montant est requis</string>
+    <string name="amount_must_be_positive">Le montant doit être une valeur positive</string>
+    <string name="category_required">La catégorie est requise</string>
+    <string name="back">Retour</string>
 </resources>

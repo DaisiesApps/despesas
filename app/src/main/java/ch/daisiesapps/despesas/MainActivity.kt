@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import ch.daisiesapps.despesas.ui.layout.AppLayout
-import ch.daisiesapps.despesas.ui.theme.DespesasTheme
+import ch.daisiesapps.despesas.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            DespesasTheme {
+            AppTheme {
                 AppLayout()
             }
         }

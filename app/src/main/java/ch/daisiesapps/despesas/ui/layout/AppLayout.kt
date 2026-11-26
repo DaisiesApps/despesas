@@ -100,7 +100,7 @@ fun AppLayout() {
                             IconButton(onClick = { navController.popBackStack() }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Retour" // TODO - Put in resources
+                                    contentDescription = stringResource(R.string.back) // TODO - Put in resources
                                 )
                             }
                         }

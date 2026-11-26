@@ -60,12 +60,7 @@ private fun CreateExpenseForm(
 ) {
     Column(
         modifier = modifier
-            .padding(
-                start = 16.dp,
-                top = 0.dp,
-                end = 16.dp,
-                bottom = 0.dp
-            )
+            .padding(horizontal = 16.dp)
             .fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -73,7 +68,7 @@ private fun CreateExpenseForm(
         FormTextField(
             label = stringResource(R.string.dialog_amount_label),
             field = state.amount,
-            modifier = modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
+            modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
             onChange = { onEvent(CreateExpenseEvent.AmountChanged(it)) },
             keyboardType = KeyboardType.Decimal
         )
@@ -82,19 +77,19 @@ private fun CreateExpenseForm(
             state.categories,
             state.selectedCategory,
             onSelected = { onEvent(CreateExpenseEvent.CategorySelected(it.id)) },
-            errorMessage = state.category.error,
-            modifier = modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
+            errorMessage = state.category.error?.asString(),
+            modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
         )
 
         FormTextField(
             label = stringResource(R.string.dialog_description_label),
             field = state.description,
-            modifier = modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
+            modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
             onChange = { onEvent(CreateExpenseEvent.DescriptionChanged(it)) }
         )
 
         Row(
-            modifier = modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {
             if (onCancel != null) {

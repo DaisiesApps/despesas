@@ -1,5 +1,6 @@
 package ch.daisiesapps.despesas.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,11 +36,15 @@ fun CategoryDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
+    val label = stringResource(R.string.dialog_category_label)
+    val placeholder = stringResource(R.string.dialog_placeholder)
+    val selectedName = selected?.name?.asString()
+
     Column(
         modifier = modifier
     ) {
         Text(
-            stringResource(R.string.dialog_category_label),
+            text = label,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(bottom = 8.dp),
         )
@@ -48,7 +53,7 @@ fun CategoryDropdown(
             onExpandedChange = { expanded = it },
         ) {
             OutlinedTextField(
-                value = selected?.name ?: stringResource(R.string.dialog_placeholder),
+                value = selectedName ?: placeholder,
                 onValueChange = {},
                 singleLine = true,
                 readOnly = true,
@@ -63,10 +68,10 @@ fun CategoryDropdown(
                 textStyle = MaterialTheme.typography.bodyLarge,
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 isError = errorMessage != null,
-                supportingText = errorMessage?.let { { Text(it) } },
+                supportingText = { Text(errorMessage ?: " ") },
                 modifier = Modifier
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
             )
 
             ExposedDropdownMenu(
@@ -74,10 +79,11 @@ fun CategoryDropdown(
                 onDismissRequest = { expanded = false }
             ) {
                 categories.forEach { category ->
+                    val name = category.name.asString()
                     val icon = category.icon.imageVector
 
                     DropdownMenuItem(
-                        text = { Text(category.name) },
+                        text = { Text(name) },
                         leadingIcon = {
                             Icon(
                                 imageVector = icon,

@@ -17,7 +17,6 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-
 @Composable
 fun MonthSelector(
     currentMonth: YearMonth,
@@ -25,18 +24,14 @@ fun MonthSelector(
     previousMonth: () -> Unit
 ) {
     val formatter = remember { DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()) }
-    val currentMonthDisplay = currentMonth.format(formatter)
-        .replaceFirstChar { it.uppercase() }
+    val currentMonthDisplay = currentMonth.format(formatter).replaceFirstChar { it.uppercase() }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
     ) {
         IconButton(
-            onClick = {
-                previousMonth()
-                //
-            },
+            onClick = { previousMonth() },
             modifier = Modifier.align(Alignment.CenterStart)
         ) {
             Icon(
@@ -52,10 +47,7 @@ fun MonthSelector(
         )
 
         IconButton(
-            onClick = {
-                nextMonth()
-                //
-            },
+            onClick = { nextMonth() },
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
             Icon(

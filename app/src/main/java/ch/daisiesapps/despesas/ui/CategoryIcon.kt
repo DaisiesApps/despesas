@@ -18,7 +18,6 @@ enum class CategoryIcon(val key: String, val imageVector: ImageVector) {
     Other("other", Icons.Default.Category);
 
     companion object {
-        fun fromKey(key: String): CategoryIcon =
-            entries.firstOrNull { it.key == key } ?: Other   // repli si clé inconnue
+        fun fromKey(key: String): CategoryIcon = entries.firstOrNull { it.key == key } ?: Other
     }
 }
