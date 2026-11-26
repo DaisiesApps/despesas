@@ -1,8 +1,9 @@
 package ch.daisiesapps.despesas
 
 import android.app.Application
-import ch.daisiesapps.despesas.data.repositories.CategoryRepository
-import ch.daisiesapps.despesas.data.repositories.SettingsRepository
+import ch.daisiesapps.despesas.data.repository.CategoryRepository
+import ch.daisiesapps.despesas.data.repository.SettingsRepository
+import ch.daisiesapps.despesas.di.appModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
