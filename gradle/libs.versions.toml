@@ -22,6 +22,7 @@ ksp = "2.3.14"
 litertSupportApi = "2.4.0"
 
 [libraries]
+androidx-appcompat = { module = "androidx.appcompat:appcompat" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glanceAppwidget" }

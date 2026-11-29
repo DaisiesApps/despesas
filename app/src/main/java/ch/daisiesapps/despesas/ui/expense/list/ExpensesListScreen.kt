@@ -95,8 +95,6 @@ fun ExpensesListContent(
         Column(
             modifier = Modifier.padding(innerPadding)
         ) {
-            val currency = "CHF" // TODO - Get from repository
-
             MonthSelector(
                 state.month,
                 { onEvent(ExpenseListEvent.NextMonth) },
@@ -109,7 +107,7 @@ fun ExpensesListContent(
                 else -> ExpensesList(
                     unread = state.unread,
                     read = state.read,
-                    currency = currency,
+                    currency = state.currency,
                     toggleRead = { onEvent(ExpenseListEvent.ToggleRead(it)) },
                     delete = { onEvent(ExpenseListEvent.DeleteRequested(it)) },
                     edit = onEditClick
@@ -117,7 +115,7 @@ fun ExpensesListContent(
             }
 
             state.toDelete?.let { expense ->
-                DeleteExpenseDialog(expense, currency, onEvent)
+                DeleteExpenseDialog(expense, state.currency, onEvent)
             }
 
             state.error?.let { message ->

@@ -20,7 +20,8 @@ fun FormTextField(
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    suffix: String? = null
 ) {
     val errorText = field.error?.asString()
 
@@ -39,7 +40,8 @@ fun FormTextField(
             supportingText = { Text(errorText ?: " ") },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             singleLine = singleLine,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            suffix = { suffix?.let { Text(it) } }
         )
     }
 }

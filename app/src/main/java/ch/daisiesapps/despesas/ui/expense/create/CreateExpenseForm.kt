@@ -39,7 +39,8 @@ fun CreateExpenseForm(
             field = state.amount,
             modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
             onChange = { onEvent(CreateExpenseEvent.AmountChanged(it)) },
-            keyboardType = KeyboardType.Decimal
+            keyboardType = KeyboardType.Decimal,
+            suffix = state.currency
         )
 
         CategoryDropdown(

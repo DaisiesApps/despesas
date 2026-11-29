@@ -57,5 +57,6 @@
     <string name="edit_expense_title">Modifier une dépense</string>
     <string name="settings_title">Paramètres</string>
     <string name="new_expense">Nouvelle dépense</string>
+    <string name="settings_currency">Devise</string>
 
 </resources>

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.daisiesapps.despesas.data.repository.CategoryRepository
 import ch.daisiesapps.despesas.data.repository.ExpenseRepository
+import ch.daisiesapps.despesas.data.repository.SettingsRepository
 import ch.daisiesapps.despesas.data.states.FieldState
 import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.model.Expense
@@ -28,6 +29,7 @@ data class CreateExpenseUiState(
     val description: FieldState<String> = FieldState(""),
 
     val categories: List<Category> = emptyList(),
+    val currency: String = "CHF",
 
     val isLoading: Boolean = false,
     val isEditing: Boolean = false,
@@ -53,7 +55,8 @@ sealed interface CreateExpenseEffect {
 class CreateExpenseViewModel(
     expenseId: String?,
     private val expenseRepository: ExpenseRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         CreateExpenseUiState(isEditing = expenseId != null, isLoading = expenseId != null)
@@ -76,6 +79,12 @@ class CreateExpenseViewModel(
                             }
                         )
                     )
+                }
+            }
+
+            settingsRepository.observeCurrency().collect { currency ->
+                _state.update { state ->
+                    state.copy(currency = currency)
                 }
             }
         }

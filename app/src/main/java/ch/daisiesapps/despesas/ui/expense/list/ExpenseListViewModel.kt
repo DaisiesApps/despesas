@@ -2,8 +2,9 @@ package ch.daisiesapps.despesas.ui.expense.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ch.daisiesapps.despesas.model.Expense
 import ch.daisiesapps.despesas.data.repository.ExpenseRepository
+import ch.daisiesapps.despesas.data.repository.SettingsRepository
+import ch.daisiesapps.despesas.model.Expense
 import ch.daisiesapps.despesas.model.ExpenseWithCategory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +33,7 @@ data class ExpenseListUiState(
     val month: YearMonth = YearMonth.now(),
     val unread: List<ExpenseWithCategory> = emptyList(),
     val read: List<ExpenseWithCategory> = emptyList(),
+    val currency: String = "CHF",
     val toDelete: Expense? = null,
     val error: String? = null,
     val isLoading: Boolean = true
@@ -40,7 +42,8 @@ data class ExpenseListUiState(
 }
 
 class ExpenseListViewModel(
-    private val repository: ExpenseRepository
+    private val expenseRepository: ExpenseRepository,
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
     private val selectedMonth = MutableStateFlow(YearMonth.now())
 
@@ -54,20 +57,22 @@ class ExpenseListViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val items: Flow<List<ExpenseWithCategory>> =
         selectedMonth.flatMapLatest { month ->
-            repository.observeExpensesForMonth(month)   // Flow<List<ExpenseWithCategory>>
+            expenseRepository.observeExpensesForMonth(month)   // Flow<List<ExpenseWithCategory>>
         }
 
     val state: StateFlow<ExpenseListUiState> = combine(
         selectedMonth,
         items,
         local,
-    ) { month, items, l ->
+        settingsRepository.observeCurrency()
+    ) { month, items, l, currency ->
         val (read, unread) = items.partition { it.expense.isRead }
 
         ExpenseListUiState(
             month = month,
             unread = unread,
             read = read,
+            currency = currency,
             toDelete = l.toDelete,
             error = l.error,
             isLoading = false
@@ -97,7 +102,7 @@ class ExpenseListViewModel(
 
         viewModelScope.launch {
             try {
-                repository.delete(target)
+                expenseRepository.delete(target)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -109,7 +114,7 @@ class ExpenseListViewModel(
     private fun toggleRead(id: String) {
         viewModelScope.launch {
             try {
-                repository.toggleRead(id)
+                expenseRepository.toggleRead(id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

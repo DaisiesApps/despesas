@@ -1,8 +1,15 @@
 package ch.daisiesapps.despesas.data.repository
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import ch.daisiesapps.despesas.data.SettingsKeys
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.withContext
 
 class SharedPrefsSettingsRepository(context: Context) : SettingsRepository {
     private val prefs =
@@ -29,34 +36,25 @@ class SharedPrefsSettingsRepository(context: Context) : SettingsRepository {
         }
     }
 
-    fun getString(key: String): String {
-        val default = defaults[key] as? String ?: ""
-        return prefs.getString(key, default) ?: default
+    override fun observeCurrency(): Flow<String> = callbackFlow<String> {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_CURRENCY) trySend(readCurrency())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(readCurrency())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
+
+    override suspend fun setCurrency(code: String) = withContext(Dispatchers.IO) {
+        prefs.edit(commit = true) { putString(KEY_CURRENCY, code) }
     }
 
-    fun getBoolean(key: String): Boolean {
-        val default = defaults[key] as? Boolean ?: false
-        return prefs.getBoolean(key, default)
-    }
+    private fun readCurrency(): String = prefs.getString(KEY_CURRENCY, null) ?: DEFAULT_CURRENCY
 
-    fun getInt(key: String): Int {
-        val default = defaults[key] as? Int ?: 0
-        return prefs.getInt(key, default)
-    }
-
-    fun setString(key: String, value: String) {
-        prefs.edit { putString(key, value) }
-    }
-
-    fun setBoolean(key: String, value: Boolean) {
-        prefs.edit { putBoolean(key, value) }
-    }
-
-    fun setInt(key: String, value: Int) {
-        prefs.edit { putInt(key, value) }
-    }
 
     private companion object {
-        const val PREFS_NAME = "despesas"
+        const val PREFS_NAME = "settings"
+        const val KEY_CURRENCY = "currency"
+        const val DEFAULT_CURRENCY = "CHF"
     }
 }
