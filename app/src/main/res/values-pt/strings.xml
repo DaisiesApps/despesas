@@ -53,4 +53,8 @@
     <string name="amount_must_be_positive">Le montant doit être une valeur positive</string>
     <string name="category_required">La catégorie est requise</string>
     <string name="back">Retour</string>
+    <string name="new_expense_title">Ajouter une nouvelle dépense</string>
+    <string name="edit_expense_title">Modifier une dépense</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="new_expense">Nouvelle dépense</string>
 </resources>

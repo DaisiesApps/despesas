@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
+import ch.daisiesapps.despesas.ui.component.CategoryDropdown
 import ch.daisiesapps.despesas.ui.common.FormTextField
 
 @OptIn(ExperimentalMaterial3Api::class)

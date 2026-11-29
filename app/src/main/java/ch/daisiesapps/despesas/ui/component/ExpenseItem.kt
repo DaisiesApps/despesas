@@ -1,4 +1,4 @@
-package ch.daisiesapps.despesas.ui.expense.list
+package ch.daisiesapps.despesas.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -41,44 +41,28 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
-import ch.daisiesapps.despesas.model.Expense
+import ch.daisiesapps.despesas.model.ExpenseWithCategory
 import java.time.Instant
 import java.time.ZoneId
 
-@Preview
-@Composable
-private fun ExpenseItemPreview() {
-    val expense = remember {
-        Expense(
-            "1234",
-            "leisure",
-            "description",
-            12567000.0,
-            1234
-        )
-    }
-    ExpenseItem(expense, "CHF", {}, {}, {})
-}
-
 @Composable
 fun ExpenseItem(
-    expense: Expense, // TODO - Change after Category link
+    item: ExpenseWithCategory,
     currency: String,
     toggleRead: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isRead = expense.isRead
-    val hasDescription = expense.description.isNotBlank()
+    val isRead = item.expense.isRead
+    val hasDescription = item.expense.description.isNotBlank()
 
-    var expanded by rememberSaveable(expense.id) { mutableStateOf(false) }
+    var expanded by rememberSaveable(item.expense.id) { mutableStateOf(false) }
 
-    val day = remember(expense.timestamp) {
-        Instant.ofEpochMilli(expense.timestamp)
+    val day = remember(item.expense.timestamp) {
+        Instant.ofEpochMilli(item.expense.timestamp)
             .atZone(ZoneId.systemDefault())
             .dayOfMonth
     }
@@ -134,15 +118,15 @@ fun ExpenseItem(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.Preview,
+                    imageVector = item.category?.icon?.imageVector ?: Icons.Default.Preview,
                     contentDescription = null,
-                    tint = iconTint,
+                    tint = iconTint, // TODO - Each category icon has a different background color
                     modifier = Modifier.size(16.dp)
                 )
             }
 
             Text(
-                text = stringResource(R.string.amount_display, currency, expense.amount),
+                text = stringResource(R.string.amount_display, currency, item.expense.amount),
                 style = MaterialTheme.typography.titleMedium,
                 color = textColor,
                 textDecoration = textDecoration,
@@ -200,7 +184,7 @@ fun ExpenseItem(
 
         AnimatedVisibility(visible = expanded && hasDescription) {
             Text(
-                text = expense.description,
+                text = item.expense.description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textDecoration = textDecoration,

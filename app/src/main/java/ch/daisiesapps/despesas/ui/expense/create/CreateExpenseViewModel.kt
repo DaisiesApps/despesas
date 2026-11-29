@@ -2,33 +2,69 @@ package ch.daisiesapps.despesas.ui.expense.create
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ch.daisiesapps.despesas.model.Expense
 import ch.daisiesapps.despesas.data.repository.CategoryRepository
 import ch.daisiesapps.despesas.data.repository.ExpenseRepository
 import ch.daisiesapps.despesas.data.states.FieldState
+import ch.daisiesapps.despesas.model.Category
+import ch.daisiesapps.despesas.model.Expense
 import ch.daisiesapps.despesas.ui.validation.Invalid
 import ch.daisiesapps.despesas.ui.validation.Valid
+import ch.daisiesapps.despesas.ui.validation.formatAmountInput
 import ch.daisiesapps.despesas.ui.validation.isValidAmountInput
 import ch.daisiesapps.despesas.ui.validation.validateAmount
 import ch.daisiesapps.despesas.ui.validation.validateCategory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+data class CreateExpenseUiState(
+    val amount: FieldState<String> = FieldState(""),
+    val category: FieldState<String?> = FieldState(null),
+    val description: FieldState<String> = FieldState(""),
+
+    val categories: List<Category> = emptyList(),
+
+    val isLoading: Boolean = false,
+    val isEditing: Boolean = false,
+    val isSaving: Boolean = false,
+    val saveError: String? = null
+) {
+    val selectedCategory: Category? get() = categories.firstOrNull { it.id == category.value }
+}
+
+sealed interface CreateExpenseEvent {
+    data class AmountChanged(val value: String) : CreateExpenseEvent
+    data class CategorySelected(val id: String) : CreateExpenseEvent
+    data class DescriptionChanged(val value: String) : CreateExpenseEvent
+
+    data object Submit : CreateExpenseEvent
+}
+
+sealed interface CreateExpenseEffect {
+    data object Saved : CreateExpenseEffect
+    data object NotFound : CreateExpenseEffect
+}
+
 class CreateExpenseViewModel(
+    expenseId: String?,
     private val expenseRepository: ExpenseRepository,
     private val categoryRepository: CategoryRepository
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CreateExpenseUiState())
-    val state: StateFlow<CreateExpenseUiState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(
+        CreateExpenseUiState(isEditing = expenseId != null, isLoading = expenseId != null)
+    )
+    val state = _state.asStateFlow()
+
+    private var original: Expense? = null
 
     init {
+        expenseId?.let(::load)
+
         viewModelScope.launch {
             categoryRepository.observeCategories().collect { list ->
                 _state.update { state ->
@@ -41,6 +77,27 @@ class CreateExpenseViewModel(
                         )
                     )
                 }
+            }
+        }
+    }
+
+    private fun load(id: String) {
+        viewModelScope.launch {
+            val expense = expenseRepository.getById(id)
+            if (expense == null) {
+                _effects.send(CreateExpenseEffect.NotFound)
+                return@launch
+            }
+
+            original = expense
+
+            _state.update {
+                it.copy(
+                    amount = FieldState(formatAmountInput(expense.amount)),
+                    description = FieldState(expense.description),
+                    category = FieldState(expense.categoryId),
+                    isLoading = false
+                )
             }
         }
     }
@@ -93,14 +150,14 @@ class CreateExpenseViewModel(
             _state.update { it.copy(isSaving = true, saveError = null) }
 
             try {
-                expenseRepository.insert(
+                expenseRepository.save(
                     Expense(
-                        id = UUID.randomUUID().toString(),
+                        id = original?.id ?: UUID.randomUUID().toString(),
                         categoryId = (category as Valid).value,
                         description = s.description.value.trim(),
                         amount = (amount as Valid).value,
-                        timestamp = System.currentTimeMillis(),
-                        isRead = false
+                        timestamp = original?.timestamp ?: System.currentTimeMillis(),
+                        isRead = original?.isRead ?: false
                     )
                 )
                 _effects.send(CreateExpenseEffect.Saved)

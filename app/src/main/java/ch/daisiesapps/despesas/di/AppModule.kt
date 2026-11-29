@@ -11,6 +11,7 @@ import ch.daisiesapps.despesas.data.repository.SharedPrefsSettingsRepository
 import ch.daisiesapps.despesas.ui.expense.create.CreateExpenseViewModel
 import ch.daisiesapps.despesas.ui.expense.list.ExpenseListViewModel
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -25,7 +26,7 @@ val appModule = module {
     single<CategoryRepository> { RoomCategoryRepository(get()) }
     single<SettingsRepository> { SharedPrefsSettingsRepository(androidContext()) }
 
-    viewModelOf(::CreateExpenseViewModel)
+    viewModel { params -> CreateExpenseViewModel(params.getOrNull(), get(), get()) }
     viewModelOf(::ExpenseListViewModel)
 }
 

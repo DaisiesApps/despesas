@@ -1,4 +1,4 @@
-package ch.daisiesapps.despesas.ui.expense.list
+package ch.daisiesapps.despesas.ui.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth

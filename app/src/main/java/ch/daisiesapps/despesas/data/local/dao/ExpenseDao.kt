@@ -4,7 +4,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import ch.daisiesapps.despesas.data.local.entity.ExpenseEntity
+import ch.daisiesapps.despesas.data.local.entity.ExpenseWithCategoryEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -17,10 +19,13 @@ interface ExpenseDao {
     WHERE timestamp >= :start AND timestamp < :end
     ORDER BY timestamp DESC
     """)
-    fun observeBetween(start: Long, end: Long): Flow<List<ExpenseEntity>>
+    fun observeBetween(start: Long, end: Long): Flow<List<ExpenseWithCategoryEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(expense: ExpenseEntity)
+    @Query("SELECT * FROM expenses WHERE id = :id")
+    suspend fun getById(id: String): ExpenseEntity?
+
+    @Upsert
+    suspend fun upsert(expense: ExpenseEntity)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(expenses: List<ExpenseEntity>)

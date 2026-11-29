@@ -55,15 +55,14 @@ fun CreateExpensePopup(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             CreateExpenseContent(
+                expenseId = null,
                 onSaved = ::close,
                 onCancel = ::close,
                 modifier = Modifier
                     .padding(bottom = 16.dp)
                     .navigationBarsPadding()
-                    .imePadding()
+                    .imePadding(),
             )
         }
-
-
     }
 }

@@ -1,10 +1,11 @@
 package ch.daisiesapps.despesas.ui.expense.list
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,9 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,98 +36,94 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.model.Expense
+import ch.daisiesapps.despesas.model.ExpenseWithCategory
+import ch.daisiesapps.despesas.ui.component.ExpenseItem
+import ch.daisiesapps.despesas.ui.component.MonthSelector
 import org.koin.androidx.compose.koinViewModel
-import java.time.YearMonth
 
 @Preview
 @Composable
 fun ExpensesListScreenPreview() {
-    ExpensesListScreen { }
+    ExpensesListScreen(
+        onAddClick = {},
+        onEditClick = {}
+    )
 }
 
 @Composable
 fun ExpensesListScreen(
     viewModel: ExpenseListViewModel = koinViewModel(),
-    onAddClick: () -> Unit
+    onAddClick: () -> Unit,
+    onEditClick: (String) -> Unit
 ) {
-    var currentMonth by remember { mutableStateOf(YearMonth.now()) }
-    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
+    val errorText = state.error
+    LaunchedEffect(errorText) {
+        errorText?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.onEvent(ExpenseListEvent.ErrorDismissed)
+        }
+    }
+
+    ExpensesListContent(state, snackbarHostState, viewModel::onEvent, onAddClick, onEditClick)
+}
+
+@Composable
+fun ExpensesListContent(
+    state: ExpenseListUiState,
+    snackbarHostState: SnackbarHostState,
+    onEvent: (ExpenseListEvent) -> Unit,
+    onAddClick: () -> Unit,
+    onEditClick: (String) -> Unit
+) {
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddClick,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
-                    contentDescription = "Previous"
+                    contentDescription = stringResource(R.string.new_expense)
                 )
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
+            modifier = Modifier.padding(innerPadding)
         ) {
+            val currency = "CHF" // TODO - Get from repository
+
             MonthSelector(
-                currentMonth,
-                { currentMonth = currentMonth.minusMonths(1) },
-                { currentMonth = currentMonth.plusMonths(1) }
+                state.month,
+                { onEvent(ExpenseListEvent.NextMonth) },
+                { onEvent(ExpenseListEvent.PreviousMonth) }
             )
 
             when {
                 state.isLoading -> CircularProgressIndicator()
-                state.expenses.isEmpty() -> EmptyList()
+                state.isEmpty -> EmptyList()
                 else -> ExpensesList(
-                    innerPadding,
-                    state.expenses,
-                    toggleRead = { expense ->
-                        viewModel.onEvent(ExpenseListEvent.ToggleRead(expense))
-                    },
-                    delete = { expense ->
-                        viewModel.onEvent(ExpenseListEvent.DeleteRequested(expense))
-                    }
+                    unread = state.unread,
+                    read = state.read,
+                    currency = currency,
+                    toggleRead = { onEvent(ExpenseListEvent.ToggleRead(it)) },
+                    delete = { onEvent(ExpenseListEvent.DeleteRequested(it)) },
+                    edit = onEditClick
                 )
             }
 
             state.toDelete?.let { expense ->
-                AlertDialog(
-                    onDismissRequest = { viewModel.onEvent(ExpenseListEvent.DeleteCancelled) },
-                    icon = {
-                        Icon(Icons.Default.Delete, contentDescription = null)
-                    },
-                    title = {
-                        Text(stringResource(R.string.delete_expense_title))
-                    },
-                    text = {
-                        Text(
-                            stringResource(
-                                R.string.delete_expense_message,
-                                "CHF",
-                                expense.amount,
-                            )
-                        )
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { viewModel.onEvent(ExpenseListEvent.DeleteConfirmed) }) {
-                            Text(stringResource(R.string.delete))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { viewModel.onEvent(ExpenseListEvent.DeleteCancelled) }) {
-                            Text(stringResource(R.string.cancel))
-                        }
-                    }
-                )
+                DeleteExpenseDialog(expense, currency, onEvent)
             }
 
             state.error?.let { message ->
                 LaunchedEffect(message) {
                     snackbarHostState.showSnackbar(message)
-                    viewModel.onEvent(ExpenseListEvent.ErrorDismissed)
+                    onEvent(ExpenseListEvent.ErrorDismissed)
                 }
             }
         }
@@ -153,76 +148,115 @@ fun EmptyList() {
 
 @Composable
 fun ExpensesList(
-    padding: PaddingValues,
-    expenses: List<Expense>,
-    toggleRead: (expense: Expense) -> Unit,
-    delete: (expense: Expense) -> Unit
+    unread: List<ExpenseWithCategory>,
+    read: List<ExpenseWithCategory>,
+    currency: String,
+    toggleRead: (String) -> Unit,
+    delete: (Expense) -> Unit,
+    edit: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val unreadExpenses = expenses.filter { !it.isRead }
-    val readExpenses = expenses.filter { it.isRead }
-
     LazyColumn(
-        contentPadding = padding,
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (unreadExpenses.isNotEmpty()) {
-            item {
-                Text(
-                    text = stringResource(R.string.unread_expenses),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
+        item(key = "header-unread") {
+            SectionTitle(R.string.unread_expenses)
+        }
 
-            items(unreadExpenses, key = { it.timestamp }) { expense ->
-                ExpenseItem(
-                    expense = expense,
-                    toggleRead = { toggleRead(expense) },
-                    onDelete = { delete(expense) },
-                    onEdit = {},
-                    currency = "CHF",
-                    modifier = Modifier.animateItem()
-                )
-            }
-        } else {
-            item {
-                Text(
-                    text = stringResource(R.string.no_unread_expense)
-                )
+        if (unread.isEmpty()) {
+            item(key = "empty-unread") {
+                SectionTitle(R.string.no_unread_expense)
             }
         }
 
-        item {
+        items(unread, key = { it.expense.id }) { item ->
+            ExpenseItem(
+                item = item,
+                toggleRead = { toggleRead(item.expense.id) },
+                onDelete = { delete(item.expense) },
+                onEdit = { edit(item.expense.id) },
+                currency = currency,
+                modifier = Modifier.animateItem()
+            )
+        }
+
+        item(key = "divider") {
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
         }
 
-        if (readExpenses.isNotEmpty()) {
-            item {
-                Text(
-                    text = stringResource(R.string.read_expenses),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
+        item(key = "header-read") {
+            SectionTitle(R.string.read_expenses)
+        }
 
-            items(readExpenses, key = { it.timestamp }) { expense ->
-                ExpenseItem(
-                    expense = expense,
-                    toggleRead = { toggleRead(expense) },
-                    onDelete = { delete(expense) },
-                    onEdit = {},
-                    currency = "CHF",
-                    modifier = Modifier.animateItem()
-                )
-            }
-        } else {
-            item {
+        if (read.isEmpty()) {
+            item(key = "empty-read") {
                 Text(
                     text = stringResource(R.string.no_read_expense)
                 )
             }
         }
+
+        items(read, key = { it.expense.id }) { item ->
+            ExpenseItem(
+                item = item,
+                toggleRead = { toggleRead(item.expense.id) },
+                onDelete = { delete(item.expense) },
+                onEdit = { edit(item.expense.id) },
+                currency = currency,
+                modifier = Modifier.animateItem()
+            )
+        }
+
     }
+}
+
+@Composable
+private fun SectionTitle(
+    @StringRes titleRes: Int,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = stringResource(titleRes),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun DeleteExpenseDialog(
+    expense: Expense,
+    currency: String,
+    onEvent: (ExpenseListEvent) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { onEvent(ExpenseListEvent.DeleteCancelled) },
+        icon = {
+            Icon(Icons.Default.Delete, contentDescription = null)
+        },
+        title = {
+            Text(stringResource(R.string.delete_expense_title))
+        },
+        text = {
+            Text(
+                stringResource(
+                    R.string.delete_expense_message,
+                    currency,
+                    expense.amount,
+                )
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onEvent(ExpenseListEvent.DeleteConfirmed) }) {
+                Text(stringResource(R.string.delete))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onEvent(ExpenseListEvent.DeleteCancelled) }) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
 }

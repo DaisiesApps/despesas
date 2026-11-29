@@ -1,33 +1,57 @@
 package ch.daisiesapps.despesas.ui.expense.create
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun CreateExpenseContent(
+    expenseId: String?,
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CreateExpenseViewModel = koinViewModel(),
+    viewModel: CreateExpenseViewModel = koinViewModel(
+        parameters = { parametersOf(expenseId) }
+    ),
     onCancel: (() -> Unit)? = null
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val currentOnSaved by rememberUpdatedState(onSaved)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 CreateExpenseEffect.Saved -> onSaved()
+                CreateExpenseEffect.NotFound -> currentOnSaved()
             }
         }
     }
 
-    CreateExpenseForm(
-        state = state,
-        onEvent = viewModel::onEvent,
-        modifier = modifier,
-        onCancel = onCancel
-    )
+    if (state.isLoading) {
+        Box(
+            modifier
+                .fillMaxWidth()
+                .padding(32.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    } else {
+        CreateExpenseForm(
+            state = state,
+            onEvent = viewModel::onEvent,
+            modifier = modifier,
+            onCancel = onCancel
+        )
+    }
 }

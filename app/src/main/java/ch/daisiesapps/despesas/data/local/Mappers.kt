@@ -3,9 +3,11 @@ package ch.daisiesapps.despesas.data.local
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.data.local.entity.CategoryEntity
 import ch.daisiesapps.despesas.data.local.entity.ExpenseEntity
+import ch.daisiesapps.despesas.data.local.entity.ExpenseWithCategoryEntity
 import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.model.CategoryIcon
 import ch.daisiesapps.despesas.model.Expense
+import ch.daisiesapps.despesas.model.ExpenseWithCategory
 import ch.daisiesapps.despesas.ui.common.UiText
 
 private val defaultCategoryNames = mapOf(
@@ -16,8 +18,11 @@ private val defaultCategoryNames = mapOf(
     "other" to R.string.category_other,
 )
 
+// Expense mappers
 fun ExpenseEntity.toDomain() = Expense(id, categoryId, description, amount, timestamp, isRead)
-fun Expense.toEntity() = ExpenseEntity(id, categoryId, description, amount, timestamp, isRead)
+fun Expense.toEntity() = ExpenseEntity(id, amount, description, categoryId, isRead, timestamp)
+
+// Category mappers
 
 fun CategoryEntity.toDomain() = Category(
     id = id,
@@ -35,4 +40,10 @@ fun Category.toEntity() = CategoryEntity(
     },
     iconKey = icon.key,
     position = position
+)
+
+// ExpenseWithCategory mappers
+fun ExpenseWithCategoryEntity.toDomain() = ExpenseWithCategory(
+    expense = expense.toDomain(),
+    category = category?.toDomain()
 )
