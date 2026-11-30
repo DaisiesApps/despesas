@@ -13,9 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.glance.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.ui.component.ChoiceDialog
