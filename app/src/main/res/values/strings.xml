@@ -58,5 +58,7 @@
     <string name="settings_title">Paramètres</string>
     <string name="new_expense">Nouvelle dépense</string>
     <string name="settings_currency">Devise</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_system">Langue du système</string>
 
 </resources>

@@ -1,61 +1,62 @@
 <resources>
-
-    <string name="widget_description">Widget pour la saisie rapide d\'une dépense</string>
+    <string name="widget_description">Widget para o registo rápido de uma despesa</string>
 
     <!-- Widget -->
-    <string name="widget_add_label">Ajouter une dépense</string>
+    <string name="widget_add_label">Adicionar despesa</string>
 
     <!-- Navigation -->
-    <string name="nav_home">Accueil</string>
-    <string name="nav_settings">Paramètres</string>
-    <string name="nav_add">Ajouter une dépense</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_settings">Definições</string>
+    <string name="nav_add">Adicionar despesa</string>
     <string name="menu_description">Menu</string>
 
     <!-- Liste des dépenses -->
-    <string name="expenses_title">Mes dépenses</string>
-    <string name="expenses_empty">Aucune dépense</string>
+    <string name="expenses_title">As minhas despesas</string>
+    <string name="expenses_empty">Nenhuma despesa</string>
 
-    <string name="unread_expenses">Non-lues</string>
-    <string name="no_unread_expense">Aucune dépense non-lue</string>
-    <string name="read_expenses">Lues</string>
-    <string name="no_read_expense">Aucune dépense lue</string>
+    <string name="unread_expenses">Não lidas</string>
+    <string name="no_unread_expense">Nenhuma despesa não lida</string>
+    <string name="read_expenses">Lidas</string>
+    <string name="no_read_expense">Nenhuma despesa lida</string>
 
     <!-- Dialog ajout dépense -->
-    <string name="dialog_description">Ajouter une dépense</string>
-    <string name="dialog_category_label">Catégorie</string>
-    <string name="dialog_amount_label">Montant</string>
-    <string name="dialog_description_label">Description (optionnel)</string>
-    <string name="dialog_dismiss">Annuler</string>
-    <string name="dialog_save">Sauvegarder</string>
-    <string name="dialog_placeholder">Sélectionner</string>
-    <string name="dialog_confirmed_toast">La dépense a bien été ajoutée</string>
+    <string name="dialog_description">Adicionar despesa</string>
+    <string name="dialog_category_label">Categoria</string>
+    <string name="dialog_amount_label">Montante</string>
+    <string name="dialog_description_label">Descrição (opcional)</string>
+    <string name="dialog_dismiss">Cancelar</string>
+    <string name="dialog_save">Guardar</string>
+    <string name="dialog_placeholder">Selecionar</string>
+    <string name="dialog_confirmed_toast">A despesa foi adicionada com sucesso</string>
 
-    <string name="delete_expense_title">Supprimer cette dépense ?</string>
-    <string name="delete_expense_message">La dépense de %1$s %2$.2f sera supprimée définitivement.</string>
-    <string name="cancel">Annuler</string>
+    <string name="delete_expense_title">Eliminar esta despesa?</string>
+    <string name="delete_expense_message">A despesa de %1$s %2$.2f será eliminada definitivamente.</string>
+    <string name="cancel">Cancelar</string>
 
     <!-- Catégories -->
-    <string name="category_food">Alimentation</string>
-    <string name="category_transport">Transport</string>
-    <string name="category_leisure">Loisirs</string>
-    <string name="category_health">Santé</string>
-    <string name="category_other">Autres</string>
+    <string name="category_food">Alimentação</string>
+    <string name="category_transport">Transportes</string>
+    <string name="category_leisure">Lazer</string>
+    <string name="category_health">Saúde</string>
+    <string name="category_other">Outras</string>
 
     <!-- Settings -->
-    <string name="settings_screen_placeholder">Écran des paramètres</string>
-    <string name="mark_as_read">Marquer comme lu</string>
-    <string name="mark_as_unread">Marquer comme non-lu</string>
-    <string name="show_description">Afficher la description</string>
-    <string name="hide_description">Masquer la description</string>
-    <string name="edit">Editer</string>
-    <string name="delete">Supprimer</string>
-    <string name="amount_required">Le montant est requis</string>
-    <string name="amount_must_be_positive">Le montant doit être une valeur positive</string>
-    <string name="category_required">La catégorie est requise</string>
-    <string name="back">Retour</string>
-    <string name="new_expense_title">Ajouter une nouvelle dépense</string>
-    <string name="edit_expense_title">Modifier une dépense</string>
-    <string name="settings_title">Paramètres</string>
-    <string name="new_expense">Nouvelle dépense</string>
-    <string name="settings_currency">Devise</string>
+    <string name="settings_screen_placeholder">Ecrã de definições</string>
+    <string name="mark_as_read">Marcar como lida</string>
+    <string name="mark_as_unread">Marcar como não lida</string>
+    <string name="show_description">Mostrar descrição</string>
+    <string name="hide_description">Ocultar descrição</string>
+    <string name="edit">Editar</string>
+    <string name="delete">Eliminar</string>
+    <string name="amount_required">O montante é obrigatório</string>
+    <string name="amount_must_be_positive">O montante deve ser um valor positivo</string>
+    <string name="category_required">A categoria é obrigatória</string>
+    <string name="back">Voltar</string>
+    <string name="new_expense_title">Adicionar uma nova despesa</string>
+    <string name="edit_expense_title">Modificar uma despesa</string>
+    <string name="settings_title">Definições</string>
+    <string name="new_expense">Nova despesa</string>
+    <string name="settings_currency">Moeda</string>
+    <string name="settings_language">Idioma</string>
+    <string name="language_system">Idioma do sistema</string>
 </resources>
