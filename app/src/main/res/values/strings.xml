@@ -61,5 +61,9 @@
     <string name="settings_language">Langue</string>
     <string name="language_system">Langue du système</string>
     <string name="language_changed">Langue modifiée</string>
-
+    <string name="settings_theme">Thème</string>
+    <string name="theme_system">Par défaut (système)</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_changed">Thème modifié</string>
 </resources>

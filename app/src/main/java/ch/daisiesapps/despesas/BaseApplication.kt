@@ -1,6 +1,7 @@
 package ch.daisiesapps.despesas
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
 import ch.daisiesapps.despesas.data.repository.CategoryRepository
 import ch.daisiesapps.despesas.data.repository.SettingsRepository
 import ch.daisiesapps.despesas.di.appModule
@@ -26,8 +27,9 @@ class BaseApplication : Application(), KoinComponent {
             modules(appModule)
         }
 
+        AppCompatDelegate.setDefaultNightMode(settingsRepository.themeMode.value.nightMode)
+
         appScope.launch {
-            settingsRepository.initializeDefaults()
             categoryRepository.seedDefaultsIfEmpty()
         }
     }
