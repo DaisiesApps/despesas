@@ -60,5 +60,6 @@
     <string name="settings_currency">Devise</string>
     <string name="settings_language">Langue</string>
     <string name="language_system">Langue du système</string>
+    <string name="language_changed">Langue modifiée</string>
 
 </resources>

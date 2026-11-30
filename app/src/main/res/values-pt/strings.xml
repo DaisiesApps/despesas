@@ -59,4 +59,5 @@
     <string name="settings_currency">Moeda</string>
     <string name="settings_language">Idioma</string>
     <string name="language_system">Idioma do sistema</string>
+    <string name="language_changed">Idioma alterado</string>
 </resources>
