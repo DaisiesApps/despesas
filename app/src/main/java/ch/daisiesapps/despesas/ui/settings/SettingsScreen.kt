@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.model.ThemeMode
-import ch.daisiesapps.despesas.ui.component.ChoiceDialog
+import ch.daisiesapps.despesas.ui.common.ChoiceDialog
 import org.koin.androidx.compose.koinViewModel
 
 @StringRes

@@ -1,5 +1,5 @@
 [versions]
-agp = "9.3.3"
+agp = "9.5.3"
 coreKtx = "1.19.1"
 glanceAppwidget = "1.2.0"
 glanceAppwidgetPreview = "1.2.0"
@@ -19,7 +19,7 @@ kotlinxSerialization = "1.13.0"
 navigationCompose = "2.10.2"
 room = "2.8.5"
 ksp = "2.3.14"
-litertSupportApi = "2.4.0"
+litertSupportApi = "2.4.1"
 
 [libraries]
 androidx-appcompat = { module = "androidx.appcompat:appcompat" }

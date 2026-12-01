@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
@@ -77,7 +76,6 @@ fun AppLayoutPreview() {
     AppLayout()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppLayout() {
     val navController = rememberNavController()
@@ -181,13 +179,17 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
         composable<CreateExpense> {
             CreateExpenseContent(
                 expenseId = null,
-                onSaved = { navController.popBackStack() }
+                onSaved = { navController.popBackStack() },
+                autoFocus = true,
+                modifier = Modifier.padding(16.dp)
             )
         }
         composable<EditExpense> { entry ->
             CreateExpenseContent(
                 expenseId = entry.toRoute<EditExpense>().id,
-                onSaved = { navController.popBackStack() }
+                onSaved = { navController.popBackStack() },
+                autoFocus = true,
+                modifier = Modifier.padding(16.dp)
             )
         }
     }

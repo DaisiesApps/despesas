@@ -58,8 +58,9 @@ fun CreateExpensePopup(
                 expenseId = null,
                 onSaved = ::close,
                 onCancel = ::close,
+                autoFocus = true,
                 modifier = Modifier
-                    .padding(bottom = 16.dp)
+                    .padding(16.dp)
                     .navigationBarsPadding()
                     .imePadding(),
             )

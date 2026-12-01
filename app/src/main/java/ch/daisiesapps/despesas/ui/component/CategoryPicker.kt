@@ -1,0 +1,200 @@
+package ch.daisiesapps.despesas.ui.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import ch.daisiesapps.despesas.R
+import ch.daisiesapps.despesas.model.Category
+import ch.daisiesapps.despesas.ui.common.UiText
+
+@Composable
+fun CategoryPicker(
+    frequent: List<Category>,
+    all: List<Category>,
+    selected: Category?,
+    onSelected: (Category) -> Unit,
+    modifier: Modifier = Modifier,
+    error: UiText? = null
+
+) {
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val errorText = error?.asString()
+
+    val chips = remember(frequent, selected) {
+        if (selected != null && frequent.none { it.id == selected.id }) {
+            listOf(selected) + frequent
+        } else {
+            frequent
+        }
+    }
+
+    Column(modifier) {
+        Text(
+            text = stringResource(R.string.dialog_category_label),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            chips.forEach { category ->
+                FilterChip(
+                    selected = category.id == selected?.id,
+                    onClick = { onSelected(category) },
+                    label = { Text(category.name.asString()) },
+                    leadingIcon = {
+                        Icon(
+                            category.icon.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                        )
+                    }
+                )
+            }
+            AssistChip(
+                onClick = { showAll = true },
+                label = { Text(stringResource(R.string.category_all)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Apps,
+                        contentDescription = null,
+                        modifier = Modifier.size(FilterChipDefaults.IconSize)
+                    )
+                }
+            )
+        }
+        Text(
+            text = errorText ?: " ",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(top = 4.dp, start = 16.dp),
+        )
+    }
+
+    if (showAll) {
+        CategoryGridDialog(
+            categories = all,
+            selectedId = selected?.id,
+            onSelected = {
+                onSelected(it)
+                showAll = false
+            },
+            onDismiss = { showAll = false }
+        )
+    }
+}
+
+@Composable
+private fun CategoryGridDialog(
+    categories: List<Category>,
+    selectedId: String?,
+    onSelected: (Category) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var infoCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.category_all_title)) },
+        text = {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 76.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(categories, key = { it.id }) { category ->
+                    val isSelected = category.id == selectedId
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .combinedClickable(
+                                onClick = { onSelected(category) },
+                                onLongClick = category.info?.let {
+                                    {
+                                        infoCategoryId = category.id
+                                    }
+                                }
+                            )
+                            .padding(vertical = 6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(category.icon.imageVector, contentDescription = null)
+                        }
+
+                        Text(
+                            text = category.name.asString(),
+                            style = MaterialTheme.typography.labelMedium,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+
+    // Category information (on long click)
+    val infoCategory = categories.firstOrNull { it.id == infoCategoryId }
+    val infoText = infoCategory?.info?.asString()
+    if (infoCategory != null && infoText != null) {
+        AlertDialog(
+            onDismissRequest = { infoCategoryId = null },
+            icon = { Icon(infoCategory.icon.imageVector, contentDescription = null) },
+            title = { Text(infoCategory.name.asString()) },
+            text = { Text(infoText) },
+            confirmButton = {
+                TextButton(onClick = {
+                    infoCategoryId = null
+                }) { Text(stringResource(R.string.close)) }
+            },
+        )
+    }
+}

@@ -17,13 +17,14 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun CreateExpenseContent(
-    expenseId: String?,
-    onSaved: () -> Unit,
     modifier: Modifier = Modifier,
+    expenseId: String?,
     viewModel: CreateExpenseViewModel = koinViewModel(
         parameters = { parametersOf(expenseId) }
     ),
-    onCancel: (() -> Unit)? = null
+    onSaved: () -> Unit,
+    onCancel: (() -> Unit)? = null,
+    autoFocus: Boolean,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnSaved by rememberUpdatedState(onSaved)
@@ -51,7 +52,8 @@ fun CreateExpenseContent(
             state = state,
             onEvent = viewModel::onEvent,
             modifier = modifier,
-            onCancel = onCancel
+            onCancel = onCancel,
+            autoFocus = autoFocus
         )
     }
 }

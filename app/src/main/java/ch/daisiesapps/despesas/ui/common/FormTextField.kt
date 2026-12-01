@@ -9,6 +9,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.data.states.FieldState
@@ -21,7 +23,8 @@ fun FormTextField(
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true,
-    suffix: String? = null
+    suffix: String? = null,
+    focusRequester: FocusRequester? = null
 ) {
     val errorText = field.error?.asString()
 
@@ -40,7 +43,9 @@ fun FormTextField(
             supportingText = { Text(errorText ?: " ") },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             singleLine = singleLine,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
             suffix = { suffix?.let { Text(it) } }
         )
     }

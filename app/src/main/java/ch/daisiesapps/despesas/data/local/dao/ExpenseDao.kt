@@ -21,6 +21,15 @@ interface ExpenseDao {
     """)
     fun observeBetween(start: Long, end: Long): Flow<List<ExpenseWithCategoryEntity>>
 
+    @Query("""
+        SELECT categoryId FROM expenses
+        WHERE timestamp <= :since
+        GROUP BY categoryId
+        ORDER BY COUNT(*) DESC, MAX(timestamp) DESC
+        LIMIT :limit
+    """)
+    fun observeFrequentCategoryIds(since: Long, limit: Int): Flow<List<String>>
+
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun getById(id: String): ExpenseEntity?
 

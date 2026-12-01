@@ -8,5 +8,6 @@ data class Category(
     val id: String,
     val name: UiText,
     val icon: CategoryIcon,
-    val position: Int
+    val position: Int,
+    val info: UiText? = null
 )

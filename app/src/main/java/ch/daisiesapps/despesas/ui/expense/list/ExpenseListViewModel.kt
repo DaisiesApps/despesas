@@ -43,7 +43,7 @@ data class ExpenseListUiState(
 
 class ExpenseListViewModel(
     private val expenseRepository: ExpenseRepository,
-    private val settingsRepository: SettingsRepository
+    settingsRepository: SettingsRepository
 ) : ViewModel() {
     private val selectedMonth = MutableStateFlow(YearMonth.now())
 

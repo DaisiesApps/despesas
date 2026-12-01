@@ -7,7 +7,6 @@
     <!-- Navigation -->
     <string name="nav_home">Início</string>
     <string name="nav_settings">Definições</string>
-    <string name="nav_add">Adicionar despesa</string>
     <string name="menu_description">Menu</string>
 
     <!-- Liste des dépenses -->
@@ -26,12 +25,8 @@
     <string name="dialog_description_label">Descrição (opcional)</string>
     <string name="dialog_dismiss">Cancelar</string>
     <string name="dialog_save">Guardar</string>
-    <string name="dialog_placeholder">Selecionar</string>
-    <string name="dialog_confirmed_toast">A despesa foi adicionada com sucesso</string>
-
     <string name="delete_expense_title">Eliminar esta despesa?</string>
     <string name="delete_expense_message">A despesa de %1$s %2$.2f será eliminada definitivamente.</string>
-    <string name="cancel">Cancelar</string>
 
     <!-- Catégories -->
     <string name="category_food">Alimentação</string>
@@ -41,17 +36,13 @@
     <string name="category_other">Outras</string>
 
     <!-- Settings -->
-    <string name="settings_screen_placeholder">Ecrã de definições</string>
     <string name="mark_as_read">Marcar como lida</string>
     <string name="mark_as_unread">Marcar como não lida</string>
     <string name="show_description">Mostrar descrição</string>
     <string name="hide_description">Ocultar descrição</string>
-    <string name="edit">Editar</string>
-    <string name="delete">Eliminar</string>
     <string name="amount_required">O montante é obrigatório</string>
     <string name="amount_must_be_positive">O montante deve ser um valor positivo</string>
     <string name="category_required">A categoria é obrigatória</string>
-    <string name="back">Voltar</string>
     <string name="new_expense_title">Adicionar uma nova despesa</string>
     <string name="edit_expense_title">Modificar uma despesa</string>
     <string name="settings_title">Definições</string>
@@ -65,4 +56,18 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_changed">Tema alterado</string>
+    <string name="category_food_info">[Infos]</string>
+    <string name="category_transport_info">[Infos]</string>
+    <string name="category_leisure_info">[Infos]</string>
+    <string name="category_health_info">[Infos]</string>
+    <string name="category_other_info">[Infos]</string>
+    <string name="category_all">Todas</string>
+    <string name="category_all_title">Todas as categorias</string>
+
+    <!-- Actions -->
+    <string name="cancel">Cancelar</string>
+    <string name="close">Fechar</string>
+    <string name="back">Voltar</string>
+    <string name="delete">Eliminar</string>
+    <string name="edit">Editar</string>
 </resources>

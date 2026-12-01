@@ -9,6 +9,7 @@ import java.time.YearMonth
 interface ExpenseRepository {
     fun observeAll(): Flow<List<Expense>>
     fun observeExpensesForMonth(yearMonth: YearMonth): Flow<List<ExpenseWithCategory>>
+    fun observeFrequentCategoryIds(limit: Int): Flow<List<String>>
     suspend fun getById(id: String): Expense?
     suspend fun save(expense: Expense)
     suspend fun insertAll(expenses: List<ExpenseEntity>)

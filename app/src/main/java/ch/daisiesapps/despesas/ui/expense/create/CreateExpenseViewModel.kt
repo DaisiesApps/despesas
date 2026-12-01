@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,6 +30,7 @@ data class CreateExpenseUiState(
     val description: FieldState<String> = FieldState(""),
 
     val categories: List<Category> = emptyList(),
+    val frequentCategories: List<Category> = emptyList(),
     val currency: String = "CHF",
 
     val isLoading: Boolean = false,
@@ -69,25 +71,40 @@ class CreateExpenseViewModel(
         expenseId?.let(::load)
 
         viewModelScope.launch {
-            categoryRepository.observeCategories().collect { list ->
-                _state.update { state ->
-                    state.copy(
-                        categories = list,
-                        category = state.category.copy(
-                            value = state.category.value?.takeIf { id ->
-                                list.any { it.id == id }
-                            }
+            combine(
+                categoryRepository.observeCategories(),
+                expenseRepository.observeFrequentCategoryIds(FREQUENT_COUNT)
+            ) { all, frequentIds ->
+                val byIds = all.associateBy { it.id }
+                val frequent = (frequentIds.mapNotNull(byIds::get) + all)
+                    .distinctBy { it.id }
+                    .take(FREQUENT_COUNT)
+                all to frequent
+            }.collect { (all, frequent) ->
+                _state.update { s ->
+                    s.copy(
+                        categories = all,
+                        frequentCategories = frequent,
+                        category = s.category.copy(
+                            value = s.category.value?.takeIf { id ->
+                                all.isEmpty() || all.any { it.id == id }
+                            },
                         )
                     )
                 }
             }
 
+            // TODO - Merge with combine()
             settingsRepository.observeCurrency().collect { currency ->
                 _state.update { state ->
                     state.copy(currency = currency)
                 }
             }
         }
+    }
+
+    private companion object {
+        const val FREQUENT_COUNT = 4
     }
 
     private fun load(id: String) {

@@ -5,50 +5,55 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
-import ch.daisiesapps.despesas.ui.component.CategoryDropdown
 import ch.daisiesapps.despesas.ui.common.FormTextField
+import ch.daisiesapps.despesas.ui.component.CategoryPicker
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateExpenseForm(
     state: CreateExpenseUiState,
     onEvent: (CreateExpenseEvent) -> Unit,
     modifier: Modifier = Modifier,
+    autoFocus: Boolean = false,
     onCancel: (() -> Unit)? = null
 ) {
+    val amountFocus = remember { FocusRequester() }
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) amountFocus.requestFocus()
+    }
+
     Column(
-        modifier = modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FormTextField(
             label = stringResource(R.string.dialog_amount_label),
             field = state.amount,
-            modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
             onChange = { onEvent(CreateExpenseEvent.AmountChanged(it)) },
             keyboardType = KeyboardType.Decimal,
-            suffix = state.currency
+            suffix = state.currency,
+            focusRequester = amountFocus
         )
 
-        CategoryDropdown(
-            state.categories,
-            state.selectedCategory,
+        CategoryPicker(
+            frequent = state.frequentCategories,
+            all = state.categories,
+            selected = state.selectedCategory,
             onSelected = { onEvent(CreateExpenseEvent.CategorySelected(it.id)) },
-            errorMessage = state.category.error?.asString(),
-            modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
+            error = state.category.error
         )
 
         FormTextField(

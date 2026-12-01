@@ -18,28 +18,26 @@ private val defaultCategoryNames = mapOf(
     "other" to R.string.category_other,
 )
 
+private val defaultCategoryInfo = mapOf(
+    "food" to R.string.category_food_info,
+    "transport" to R.string.category_transport_info,
+    "leisure" to R.string.category_leisure_info,
+    "health" to R.string.category_health_info,
+    "other" to R.string.category_other_info,
+)
+
 // Expense mappers
 fun ExpenseEntity.toDomain() = Expense(id, categoryId, description, amount, timestamp, isRead)
 fun Expense.toEntity() = ExpenseEntity(id, amount, description, categoryId, isRead, timestamp)
 
 // Category mappers
-
 fun CategoryEntity.toDomain() = Category(
     id = id,
     name = name?.let { UiText.Plain(it) }
         ?: UiText.Res(defaultCategoryNames[id] ?: R.string.category_other),
     icon = CategoryIcon.fromKey(iconKey),
-    position = position
-)
-
-fun Category.toEntity() = CategoryEntity(
-    id = id,
-    name = when (val n = name) {
-        is UiText.Plain -> n.value
-        is UiText.Res -> null
-    },
-    iconKey = icon.key,
-    position = position
+    position = position,
+    info = defaultCategoryInfo[id]?.let { UiText.Res(it) }
 )
 
 // ExpenseWithCategory mappers

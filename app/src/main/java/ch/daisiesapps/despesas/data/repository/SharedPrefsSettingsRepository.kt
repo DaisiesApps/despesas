@@ -20,7 +20,7 @@ class SharedPrefsSettingsRepository(context: Context) : SettingsRepository {
 
     private val _themeMode = MutableStateFlow(ThemeMode.fromKey(prefs.getString(KEY_THEME, null)))
 
-    override fun observeCurrency(): Flow<String> = callbackFlow<String> {
+    override fun observeCurrency(): Flow<String> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == KEY_CURRENCY) trySend(readCurrency())
         }
