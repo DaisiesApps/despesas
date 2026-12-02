@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.daisiesapps.despesas.R
@@ -40,15 +39,6 @@ import ch.daisiesapps.despesas.model.ExpenseWithCategory
 import ch.daisiesapps.despesas.ui.component.ExpenseItem
 import ch.daisiesapps.despesas.ui.component.MonthSelector
 import org.koin.androidx.compose.koinViewModel
-
-@Preview
-@Composable
-fun ExpensesListScreenPreview() {
-    ExpensesListScreen(
-        onAddClick = {},
-        onEditClick = {}
-    )
-}
 
 @Composable
 fun ExpensesListScreen(

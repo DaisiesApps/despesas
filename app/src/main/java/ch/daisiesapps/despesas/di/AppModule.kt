@@ -27,7 +27,20 @@ val appModule = module {
     single<CategoryRepository> { RoomCategoryRepository(get()) }
     single<SettingsRepository> { SharedPrefsSettingsRepository(androidContext()) }
 
-    viewModel { params -> CreateExpenseViewModel(params.getOrNull(), get(), get(), get()) }
+    viewModel { params ->
+        val args = params.getOrNull<CreateExpenseArgs>() ?: CreateExpenseArgs()
+        CreateExpenseViewModel(
+            expenseId = args.expenseId,
+            initialCategoryId = args.categoryId,
+            get(),
+            get(),
+            get())
+    }
     viewModelOf(::ExpenseListViewModel)
     viewModelOf(::SettingsViewModel)
 }
+
+data class CreateExpenseArgs(
+    val expenseId: String? = null,
+    val categoryId: String? = null
+)

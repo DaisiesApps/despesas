@@ -17,16 +17,12 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.size
-import androidx.glance.preview.ExperimentalGlancePreviewApi
-import androidx.glance.preview.Preview
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import ch.daisiesapps.despesas.PopupActivity
 import ch.daisiesapps.despesas.R
 
-@OptIn(ExperimentalGlancePreviewApi::class)
 @Composable
-@Preview(widthDp = 240, heightDp = 80)
 fun WidgetComponent() {
     val context = LocalContext.current
 

@@ -70,4 +70,6 @@
     <string name="back">Voltar</string>
     <string name="delete">Eliminar</string>
     <string name="edit">Editar</string>
+    <string name="widget_more">Mais</string>
+    <string name="change">Alterar</string>
 </resources>

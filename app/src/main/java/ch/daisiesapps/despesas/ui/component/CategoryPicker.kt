@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -38,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.ui.common.UiText
+import ch.daisiesapps.despesas.ui.expense.create.CategoryEntryMode
 
 @Composable
 fun CategoryPicker(
@@ -46,10 +51,11 @@ fun CategoryPicker(
     selected: Category?,
     onSelected: (Category) -> Unit,
     modifier: Modifier = Modifier,
-    error: UiText? = null
-
+    error: UiText? = null,
+    mode: CategoryEntryMode = CategoryEntryMode.Browse,
+    onPickerClosed: () -> Unit = {}
 ) {
-    var showAll by rememberSaveable { mutableStateOf(false) }
+    var showAll by rememberSaveable { mutableStateOf(mode.openPickerOnStart) }
     val errorText = error?.asString()
 
     val chips = remember(frequent, selected) {
@@ -61,59 +67,107 @@ fun CategoryPicker(
     }
 
     Column(modifier) {
-        Text(
-            text = stringResource(R.string.dialog_category_label),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            chips.forEach { category ->
-                FilterChip(
-                    selected = category.id == selected?.id,
-                    onClick = { onSelected(category) },
-                    label = { Text(category.name.asString()) },
-                    leadingIcon = {
-                        Icon(
-                            category.icon.imageVector,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+        when {
+            // Categories not yet loaded
+            mode.compactWhenSelected && all.isEmpty() -> Spacer(Modifier.height(48.dp))
+
+            // "Widget" display
+            mode.compactWhenSelected && selected != null -> SelectedCategoryRow(
+                category = selected,
+                onChange = { showAll = true }
+            )
+
+            else -> {
+                Text(
+                    text = stringResource(R.string.dialog_category_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    chips.forEach { category ->
+                        FilterChip(
+                            selected = category.id == selected?.id,
+                            onClick = { onSelected(category) },
+                            label = { Text(category.name.asString()) },
+                            leadingIcon = {
+                                Icon(
+                                    category.icon.imageVector,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize)
+                                )
+                            }
                         )
                     }
-                )
-            }
-            AssistChip(
-                onClick = { showAll = true },
-                label = { Text(stringResource(R.string.category_all)) },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Apps,
-                        contentDescription = null,
-                        modifier = Modifier.size(FilterChipDefaults.IconSize)
+                    AssistChip(
+                        onClick = { showAll = true },
+                        label = { Text(stringResource(R.string.category_all)) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Apps,
+                                contentDescription = null,
+                                modifier = Modifier.size(FilterChipDefaults.IconSize)
+                            )
+                        }
                     )
                 }
-            )
+
+                Text(
+                    text = errorText ?: " ",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp, start = 16.dp),
+                )
+            }
         }
-        Text(
-            text = errorText ?: " ",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(top = 4.dp, start = 16.dp),
-        )
     }
 
-    if (showAll) {
+    if (showAll && all.isNotEmpty()) {
         CategoryGridDialog(
             categories = all,
             selectedId = selected?.id,
             onSelected = {
-                onSelected(it)
                 showAll = false
+                onSelected(it)
+                onPickerClosed()
             },
-            onDismiss = { showAll = false }
+            onDismiss = {
+                showAll = false
+                onPickerClosed()
+            }
         )
+    }
+}
+
+@Composable
+private fun SelectedCategoryRow(
+    category: Category,
+    onChange: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        FilterChip(
+            selected = true,
+            onClick = onChange,
+            label = { Text(category.name.asString()) },
+            leadingIcon = {
+                Icon(
+                    category.icon.imageVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            },
+        )
+        TextButton(onClick = onChange) {
+            Text(stringResource(R.string.change))
+        }
     }
 }
 

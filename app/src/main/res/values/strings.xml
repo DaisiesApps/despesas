@@ -72,4 +72,6 @@
     <string name="back">Retour</string>
     <string name="delete">Supprimer</string>
     <string name="edit">Editer</string>
+    <string name="widget_more">Plus</string>
+    <string name="change">Modifier</string>
 </resources>

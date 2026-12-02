@@ -8,6 +8,7 @@ import ch.daisiesapps.despesas.data.repository.SettingsRepository
 import ch.daisiesapps.despesas.data.states.FieldState
 import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.model.Expense
+import ch.daisiesapps.despesas.model.pickFrequent
 import ch.daisiesapps.despesas.ui.validation.Invalid
 import ch.daisiesapps.despesas.ui.validation.Valid
 import ch.daisiesapps.despesas.ui.validation.formatAmountInput
@@ -56,12 +57,17 @@ sealed interface CreateExpenseEffect {
 
 class CreateExpenseViewModel(
     expenseId: String?,
+    initialCategoryId: String?,
     private val expenseRepository: ExpenseRepository,
     private val categoryRepository: CategoryRepository,
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(
-        CreateExpenseUiState(isEditing = expenseId != null, isLoading = expenseId != null)
+        CreateExpenseUiState(
+            isEditing = expenseId != null,
+            isLoading = expenseId != null,
+            category = FieldState(initialCategoryId)
+        )
     )
     val state = _state.asStateFlow()
 
@@ -76,9 +82,7 @@ class CreateExpenseViewModel(
                 expenseRepository.observeFrequentCategoryIds(FREQUENT_COUNT)
             ) { all, frequentIds ->
                 val byIds = all.associateBy { it.id }
-                val frequent = (frequentIds.mapNotNull(byIds::get) + all)
-                    .distinctBy { it.id }
-                    .take(FREQUENT_COUNT)
+                val frequent = pickFrequent(all, frequentIds, FREQUENT_COUNT)
                 all to frequent
             }.collect { (all, frequent) ->
                 _state.update { s ->
@@ -93,8 +97,9 @@ class CreateExpenseViewModel(
                     )
                 }
             }
+        }
 
-            // TODO - Merge with combine()
+        viewModelScope.launch {
             settingsRepository.observeCurrency().collect { currency ->
                 _state.update { state ->
                     state.copy(currency = currency)

@@ -28,11 +28,15 @@ fun CreateExpenseForm(
     onEvent: (CreateExpenseEvent) -> Unit,
     modifier: Modifier = Modifier,
     autoFocus: Boolean = false,
+    categoryMode: CategoryEntryMode = CategoryEntryMode.Browse,
     onCancel: (() -> Unit)? = null
 ) {
     val amountFocus = remember { FocusRequester() }
+
     LaunchedEffect(autoFocus) {
-        if (autoFocus) amountFocus.requestFocus()
+        if (autoFocus && !categoryMode.openPickerOnStart) {
+            amountFocus.requestFocus()
+        }
     }
 
     Column(
@@ -53,7 +57,13 @@ fun CreateExpenseForm(
             all = state.categories,
             selected = state.selectedCategory,
             onSelected = { onEvent(CreateExpenseEvent.CategorySelected(it.id)) },
-            error = state.category.error
+            error = state.category.error,
+            mode = categoryMode,
+            onPickerClosed = {
+                if (autoFocus) {
+                    amountFocus.requestFocus()
+                }
+            }
         )
 
         FormTextField(

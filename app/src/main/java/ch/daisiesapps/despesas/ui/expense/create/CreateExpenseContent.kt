@@ -12,15 +12,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ch.daisiesapps.despesas.di.CreateExpenseArgs
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
 fun CreateExpenseContent(
     modifier: Modifier = Modifier,
-    expenseId: String?,
+    expenseId: String? = null,
+    initialCategoryId: String? = null,
+    categoryMode: CategoryEntryMode = CategoryEntryMode.Browse,
     viewModel: CreateExpenseViewModel = koinViewModel(
-        parameters = { parametersOf(expenseId) }
+        parameters = { parametersOf(CreateExpenseArgs(expenseId, initialCategoryId)) }
     ),
     onSaved: () -> Unit,
     onCancel: (() -> Unit)? = null,
@@ -50,6 +53,7 @@ fun CreateExpenseContent(
     } else {
         CreateExpenseForm(
             state = state,
+            categoryMode = categoryMode,
             onEvent = viewModel::onEvent,
             modifier = modifier,
             onCancel = onCancel,

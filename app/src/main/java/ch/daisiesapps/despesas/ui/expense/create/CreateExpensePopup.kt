@@ -15,20 +15,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import kotlinx.coroutines.launch
 
-@Preview(widthDp = 360, heightDp = 400)
-@Composable
-private fun CreateExpensePopupPreview() {
-    CreateExpensePopup { }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateExpensePopup(
+    initialCategoryId: String?,
+    entryMode: CategoryEntryMode,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -55,7 +50,8 @@ fun CreateExpensePopup(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             CreateExpenseContent(
-                expenseId = null,
+                initialCategoryId = initialCategoryId,
+                categoryMode = entryMode,
                 onSaved = ::close,
                 onCancel = ::close,
                 autoFocus = true,
