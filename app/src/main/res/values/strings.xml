@@ -10,7 +10,7 @@
     <string name="nav_settings">Paramètres</string>
     <string name="menu_description">Menu</string>
 
-    <!-- Liste des dépenses -->
+    <!-- Expense list -->
     <string name="expenses_title">Mes dépenses</string>
     <string name="expenses_empty">Aucune dépense</string>
     <string name="amount_display" translatable="false">%1$s %2$s</string>
@@ -19,7 +19,7 @@
     <string name="read_expenses">Lues</string>
     <string name="no_read_expense">Aucune dépense lue</string>
 
-    <!-- Dialog ajout dépense -->
+    <!-- Dialog -->
     <string name="dialog_description">Ajouter une dépense</string>
     <string name="dialog_category_label">Catégorie</string>
     <string name="dialog_amount_label">Montant</string>
@@ -30,12 +30,39 @@
     <string name="delete_expense_title">Supprimer cette dépense ?</string>
     <string name="delete_expense_message">La dépense de %1$s %2$.2f sera supprimée définitivement.</string>
 
-    <!-- Catégories -->
+    <!-- Category -->
+    <string name="category_all">Toutes</string>
+    <string name="category_all_title">Toutes les catégories</string>
     <string name="category_food">Alimentation</string>
     <string name="category_transport">Transport</string>
-    <string name="category_leisure">Loisirs</string>
     <string name="category_health">Santé</string>
+    <string name="category_leisure">Loisirs</string>
+    <string name="category_travel">Voyage</string>
+    <string name="category_education">Études</string>
+    <string name="category_gifts">Cadeaux</string>
+    <string name="category_pets">Animaux</string>
+    <string name="category_clothing">Habits</string>
+    <string name="category_energy">Énergie</string>
+    <string name="category_phone">Mobile</string>
+    <string name="category_bills">Factures</string>
     <string name="category_other">Autres</string>
+
+    <!-- Category description -->
+    <string name="category_food_info">[Infos]</string>
+    <string name="category_transport_info">[Infos]</string>
+    <string name="category_leisure_info">[Infos]</string>
+    <string name="category_health_info">[Infos]</string>
+    <string name="category_home_info">TBD</string>
+    <string name="category_shopping_info">TBD</string>
+    <string name="category_travel_info">TBD</string>
+    <string name="category_education_info">TBD</string>
+    <string name="category_gifts_info">TBD</string>
+    <string name="category_pets_info">TBD</string>
+    <string name="category_clothing_info">TBD</string>
+    <string name="category_energy_info">TBD</string>
+    <string name="category_phone_info">TBD</string>
+    <string name="category_bills_info">TBD</string>
+    <string name="category_other_info">[Infos]</string>
 
     <!-- Settings -->
     <string name="mark_as_read">Marquer comme lu</string>
@@ -58,13 +85,6 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_changed">Thème modifié</string>
-    <string name="category_food_info">[Infos]</string>
-    <string name="category_transport_info">[Infos]</string>
-    <string name="category_leisure_info">[Infos]</string>
-    <string name="category_health_info">[Infos]</string>
-    <string name="category_other_info">[Infos]</string>
-    <string name="category_all">Toutes</string>
-    <string name="category_all_title">Toutes les catégories</string>
 
     <!-- Actions -->
     <string name="cancel">Annuler</string>
@@ -74,4 +94,7 @@
     <string name="edit">Editer</string>
     <string name="widget_more">Plus</string>
     <string name="change">Modifier</string>
+    <string name="category_home">home</string>
+    <string name="category_shopping">shopping</string>
+
 </resources>

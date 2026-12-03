@@ -8,5 +8,6 @@ data class CategoryEntity(
     @PrimaryKey val id: String,
     val name: String?,
     val iconKey: String,
+    val colorKey: String,
     val position: Int
 )

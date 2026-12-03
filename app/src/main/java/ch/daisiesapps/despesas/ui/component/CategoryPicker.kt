@@ -1,6 +1,7 @@
 package ch.daisiesapps.despesas.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.ui.common.UiText
+import ch.daisiesapps.despesas.ui.common.colors
 import ch.daisiesapps.despesas.ui.expense.create.CategoryEntryMode
 
 @Composable
@@ -89,10 +91,18 @@ fun CategoryPicker(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     chips.forEach { category ->
+                        val colors = category.color.colors()
+
                         FilterChip(
                             selected = category.id == selected?.id,
                             onClick = { onSelected(category) },
                             label = { Text(category.name.asString()) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.container,
+                                selectedLabelColor = colors.content,
+                                selectedLeadingIconColor = colors.content,
+                                iconColor = colors.content,
+                            ),
                             leadingIcon = {
                                 Icon(
                                     category.icon.imageVector,
@@ -153,10 +163,18 @@ private fun SelectedCategoryRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
+        val colors = category.color.colors()
+
         FilterChip(
             selected = true,
             onClick = onChange,
             label = { Text(category.name.asString()) },
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = colors.container,
+                selectedLabelColor = colors.content,
+                selectedLeadingIconColor = colors.content,
+                iconColor = colors.content,
+            ),
             leadingIcon = {
                 Icon(
                     category.icon.imageVector,
@@ -205,17 +223,28 @@ private fun CategoryGridDialog(
                             )
                             .padding(vertical = 6.dp)
                     ) {
+                        val colors = category.color.colors()
+
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                    else MaterialTheme.colorScheme.surfaceVariant
+                                .background(colors.container)
+                                .then(
+                                    if (isSelected) Modifier.border(
+                                        2.dp,
+                                        MaterialTheme.colorScheme.primary,
+                                        CircleShape
+                                    )
+                                    else Modifier
                                 ),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Icon(category.icon.imageVector, contentDescription = null)
+                            Icon(
+                                imageVector = category.icon.imageVector,
+                                contentDescription = null,
+                                tint = colors.content,
+                            )
                         }
 
                         Text(

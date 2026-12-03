@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.model.ExpenseWithCategory
+import ch.daisiesapps.despesas.ui.common.colors
 import java.time.Instant
 import java.time.ZoneId
 
@@ -67,20 +68,27 @@ fun ExpenseItem(
             .dayOfMonth
     }
 
+    val categoryColors = item.category?.color?.colors()
+    val iconBackground by animateColorAsState(
+        targetValue = when {
+            isRead -> MaterialTheme.colorScheme.surfaceVariant
+            categoryColors != null -> categoryColors.container
+            else -> MaterialTheme.colorScheme.primaryContainer
+        },
+        label = "iconBackground",
+    )
+    val iconTint by animateColorAsState(
+        targetValue = when {
+            isRead -> MaterialTheme.colorScheme.onSurfaceVariant
+            categoryColors != null -> categoryColors.content
+            else -> MaterialTheme.colorScheme.onPrimaryContainer
+        },
+        label = "iconTint",
+    )
     val textColor by animateColorAsState(
         targetValue = if (isRead) MaterialTheme.colorScheme.onSurfaceVariant
         else MaterialTheme.colorScheme.onSurface,
         label = "textColor",
-    )
-    val iconBackground by animateColorAsState(
-        targetValue = if (isRead) MaterialTheme.colorScheme.surfaceVariant
-        else MaterialTheme.colorScheme.primaryContainer,
-        label = "iconBackground",
-    )
-    val iconTint by animateColorAsState(
-        targetValue = if (isRead) MaterialTheme.colorScheme.onSurfaceVariant
-        else MaterialTheme.colorScheme.onPrimaryContainer,
-        label = "iconTint",
     )
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
