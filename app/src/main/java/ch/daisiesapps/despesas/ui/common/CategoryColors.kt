@@ -35,7 +35,11 @@ private fun CategoryColor.palette(): Palette = when (this) {
 
 /** Non-composable access, e.g. for the widget which needs both day and night colors. */
 fun CategoryColor.colorsFor(dark: Boolean): CategoryColors =
-    if (dark) palette().dark else palette().light
+    palettes.getValue(this).let { if (dark) it.dark else it.light }
+
+// Computed once instead of allocating new colors on every call
+private val palettes: Map<CategoryColor, Palette> =
+    CategoryColor.entries.associateWith { it.palette() }
 
 @Composable
 fun CategoryColor.colors(): CategoryColors = colorsFor(isSystemInDarkTheme())

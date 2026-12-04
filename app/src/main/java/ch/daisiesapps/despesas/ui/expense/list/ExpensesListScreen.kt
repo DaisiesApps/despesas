@@ -153,7 +153,7 @@ fun ExpensesList(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(key = "summary") {
+        item(key = "summary", contentType = "summary") {
             header()
         }
 
@@ -191,12 +191,12 @@ private fun LazyListScope.expenseSection(
     delete: (Expense) -> Unit,
     edit: (String) -> Unit,
 ) {
-    item(key = "header-$key") {
+    item(key = "header-$key", contentType = "section-title") {
         SectionTitle(titleRes, Modifier.padding(start = 4.dp, top = 16.dp))
     }
 
     if (items.isEmpty()) {
-        item(key = "empty-$key") {
+        item(key = "empty-$key", contentType = "section-empty") {
             Text(
                 text = stringResource(emptyRes),
                 style = MaterialTheme.typography.bodyMedium,
@@ -206,7 +206,7 @@ private fun LazyListScope.expenseSection(
         }
     }
 
-    items(items, key = { it.expense.id }) { item ->
+    items(items, key = { it.expense.id }, contentType = { "expense" }) { item ->
         ExpenseRow(
             item = item,
             currency = currency,

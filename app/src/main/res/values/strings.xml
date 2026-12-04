@@ -25,6 +25,9 @@
     <string name="category_all_title">Toutes les catégories</string>
     <string name="category_food">Alimentation</string>
     <string name="category_transport">Transport</string>
+    <string name="category_home">Logement</string>
+    <string name="category_shopping">Achats</string>
+    <string name="category_unknown">Catégorie inconnue</string>
     <string name="category_health">Santé</string>
     <string name="category_leisure">Loisirs</string>
     <string name="category_travel">Voyage</string>
@@ -83,9 +86,6 @@
     <string name="delete">Supprimer</string>
     <string name="edit">Editer</string>
     <string name="widget_more">Plus</string>
-    <string name="category_home">home</string>
-    <string name="category_shopping">shopping</string>
-    <string name="category_unknown">unknown</string>
     <string name="summary_month_total">Total du mois</string>
     <string name="settings_description">Paramètres</string>
     <string name="summary_others">Autres</string>

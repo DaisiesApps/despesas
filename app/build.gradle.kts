@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -28,11 +30,46 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing: secrets are read from keystore.properties (git-ignored, see
+    // keystore.properties.example) or from environment variables (e.g. on CI).
+    // Without them, the release build is simply produced unsigned.
+    val keystoreProperties = Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+    fun signingValue(key: String, env: String): String? =
+        keystoreProperties.getProperty(key) ?: System.getenv(env)
+
+    val releaseStoreFile = signingValue("storeFile", "DESPESAS_KEYSTORE_FILE")
+
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "DESPESAS_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "DESPESAS_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "DESPESAS_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        // Release-like build signed with the debug key, to measure real performance locally:
+        // ./gradlew :app:installBenchmark
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            isDebuggable = false
         }
     }
     compileOptions {
@@ -44,8 +81,7 @@ android {
     }
 }
 
-dependencies{
-    implementation(libs.litert.support.api)
+dependencies {
     val composeBom = platform(libs.androidx.compose.bom)
 
     implementation(composeBom)
@@ -60,7 +96,6 @@ dependencies{
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.glance.material)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)

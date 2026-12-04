@@ -12,6 +12,7 @@ import ch.daisiesapps.despesas.widget.ExpenseWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -22,6 +23,8 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
 import java.time.YearMonth
+
+private const val WIDGET_REFRESH_START_DELAY_MS = 2_000L
 
 class BaseApplication : Application(), KoinComponent {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -42,6 +45,10 @@ class BaseApplication : Application(), KoinComponent {
 
         appScope.launch {
             categoryRepository.seedDefaultsIfEmpty()
+
+            // Don't compete with the first frame on a cold start (e.g. popup opened from the
+            // widget): the first emission is dropped anyway, so subscribe a bit later.
+            delay(WIDGET_REFRESH_START_DELAY_MS)
 
             // Refresh the widget when anything it displays changes
             combine(
