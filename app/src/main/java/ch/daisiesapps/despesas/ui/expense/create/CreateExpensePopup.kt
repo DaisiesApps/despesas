@@ -52,7 +52,7 @@ fun CreateExpensePopup(
             CreateExpenseContent(
                 initialCategoryId = initialCategoryId,
                 categoryMode = entryMode,
-                onSaved = ::close,
+                onDismiss = ::close,
                 onCancel = ::close,
                 autoFocus = true,
                 modifier = Modifier

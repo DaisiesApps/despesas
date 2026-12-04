@@ -13,9 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import ch.daisiesapps.despesas.R
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun MonthSelector(
@@ -23,20 +25,24 @@ fun MonthSelector(
     nextMonth: () -> Unit,
     previousMonth: () -> Unit
 ) {
-    val formatter = remember { DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()) }
-    val currentMonthDisplay = currentMonth.format(formatter).replaceFirstChar { it.uppercase() }
+    val locale = LocalConfiguration.current.locales[0]
+    val currentMonthDisplay = remember(currentMonth, locale) {
+        currentMonth
+            .format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
+            .replaceFirstChar { it.titlecase(locale) }
+    }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
     ) {
         IconButton(
-            onClick = { previousMonth() },
+            onClick = previousMonth,
             modifier = Modifier.align(Alignment.CenterStart)
         ) {
             Icon(
                 imageVector = Icons.Filled.ChevronLeft,
-                contentDescription = "Previous"
+                contentDescription = stringResource(R.string.previous_month)
             )
         }
 
@@ -47,12 +53,12 @@ fun MonthSelector(
         )
 
         IconButton(
-            onClick = { nextMonth() },
+            onClick = nextMonth,
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
-                contentDescription = "Next"
+                contentDescription = stringResource(R.string.next_month)
             )
         }
     }

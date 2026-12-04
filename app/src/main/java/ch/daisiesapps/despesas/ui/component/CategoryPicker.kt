@@ -38,12 +38,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.ui.common.UiText
 import ch.daisiesapps.despesas.ui.common.colors
+import ch.daisiesapps.despesas.ui.common.imageVector
+import ch.daisiesapps.despesas.ui.common.info
+import ch.daisiesapps.despesas.ui.common.label
 import ch.daisiesapps.despesas.ui.expense.create.CategoryEntryMode
 
 @Composable
@@ -91,25 +95,10 @@ fun CategoryPicker(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     chips.forEach { category ->
-                        val colors = category.color.colors()
-
-                        FilterChip(
+                        CategoryChip(
+                            category = category,
                             selected = category.id == selected?.id,
                             onClick = { onSelected(category) },
-                            label = { Text(category.name.asString()) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = colors.container,
-                                selectedLabelColor = colors.content,
-                                selectedLeadingIconColor = colors.content,
-                                iconColor = colors.content,
-                            ),
-                            leadingIcon = {
-                                Icon(
-                                    category.icon.imageVector,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(FilterChipDefaults.IconSize)
-                                )
-                            }
                         )
                     }
                     AssistChip(
@@ -153,6 +142,34 @@ fun CategoryPicker(
 }
 
 @Composable
+private fun CategoryChip(
+    category: Category,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = category.color.colors()
+
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(category.label.asString()) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = colors.container,
+            selectedLabelColor = colors.content,
+            selectedLeadingIconColor = colors.content,
+            iconColor = colors.content,
+        ),
+        leadingIcon = {
+            Icon(
+                category.icon.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(FilterChipDefaults.IconSize),
+            )
+        },
+    )
+}
+
+@Composable
 private fun SelectedCategoryRow(
     category: Category,
     onChange: () -> Unit,
@@ -163,26 +180,7 @@ private fun SelectedCategoryRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        val colors = category.color.colors()
-
-        FilterChip(
-            selected = true,
-            onClick = onChange,
-            label = { Text(category.name.asString()) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = colors.container,
-                selectedLabelColor = colors.content,
-                selectedLeadingIconColor = colors.content,
-                iconColor = colors.content,
-            ),
-            leadingIcon = {
-                Icon(
-                    category.icon.imageVector,
-                    contentDescription = null,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                )
-            },
-        )
+        CategoryChip(category = category, selected = true, onClick = onChange)
         TextButton(onClick = onChange) {
             Text(stringResource(R.string.change))
         }
@@ -248,8 +246,10 @@ private fun CategoryGridDialog(
                         }
 
                         Text(
-                            text = category.name.asString(),
+                            modifier = Modifier.padding(top = 4.dp),
+                            text = category.label.asString(),
                             style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             textAlign = TextAlign.Center,
                             maxLines = 2
                         )
@@ -271,7 +271,7 @@ private fun CategoryGridDialog(
         AlertDialog(
             onDismissRequest = { infoCategoryId = null },
             icon = { Icon(infoCategory.icon.imageVector, contentDescription = null) },
-            title = { Text(infoCategory.name.asString()) },
+            title = { Text(infoCategory.label.asString()) },
             text = { Text(infoText) },
             confirmButton = {
                 TextButton(onClick = {

@@ -40,12 +40,11 @@ class SharedPrefsSettingsRepository(context: Context) : SettingsRepository {
         _themeMode.value = mode
     }
 
-    private fun readCurrency(): String = prefs.getString(KEY_CURRENCY, null) ?: DEFAULT_CURRENCY
+    private fun readCurrency(): String = prefs.getString(KEY_CURRENCY, null) ?: SettingsRepository.DEFAULT_CURRENCY
 
     private companion object {
         const val PREFS_NAME = "settings"
         const val KEY_CURRENCY = "currency"
-        const val DEFAULT_CURRENCY = "CHF"
         const val KEY_THEME = "theme_mode"
     }
 }

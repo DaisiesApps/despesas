@@ -1,13 +1,11 @@
 package ch.daisiesapps.despesas.model
 
-import kotlinx.serialization.Serializable
-
-@Serializable
 data class Expense(
     val id: String,
     val categoryId: String,
     val description: String,
-    val amount: Double,
+    /** Amount in cents (1/100 of the currency unit). */
+    val amountCents: Long,
     val timestamp: Long,
     val isRead: Boolean = false
 )

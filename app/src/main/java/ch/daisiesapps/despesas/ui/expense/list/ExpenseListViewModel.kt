@@ -2,10 +2,13 @@ package ch.daisiesapps.despesas.ui.expense.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.data.repository.ExpenseRepository
 import ch.daisiesapps.despesas.data.repository.SettingsRepository
+import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.model.Expense
 import ch.daisiesapps.despesas.model.ExpenseWithCategory
+import ch.daisiesapps.despesas.ui.common.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -29,14 +32,20 @@ sealed interface ExpenseListEvent {
     data object NextMonth : ExpenseListEvent
 }
 
+data class CategoryTotal(val category: Category?, val amountCents: Long)
+
 data class ExpenseListUiState(
     val month: YearMonth = YearMonth.now(),
     val unread: List<ExpenseWithCategory> = emptyList(),
     val read: List<ExpenseWithCategory> = emptyList(),
-    val currency: String = "CHF",
+    val currency: String = SettingsRepository.DEFAULT_CURRENCY,
     val toDelete: Expense? = null,
-    val error: String? = null,
-    val isLoading: Boolean = true
+    val error: UiText? = null,
+    val isLoading: Boolean = true,
+
+    val totalCents: Long = 0,
+    val count: Int = 0,
+    val breakdown: List<CategoryTotal> = emptyList()
 ) {
     val isEmpty: Boolean get() = unread.isEmpty() && read.isEmpty()
 }
@@ -49,7 +58,7 @@ class ExpenseListViewModel(
 
     private data class Local(
         val toDelete: Expense? = null,
-        val error: String? = null
+        val error: UiText? = null
     )
 
     private val local = MutableStateFlow(Local())
@@ -57,7 +66,7 @@ class ExpenseListViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val items: Flow<List<ExpenseWithCategory>> =
         selectedMonth.flatMapLatest { month ->
-            expenseRepository.observeExpensesForMonth(month)   // Flow<List<ExpenseWithCategory>>
+            expenseRepository.observeExpensesForMonth(month)
         }
 
     val state: StateFlow<ExpenseListUiState> = combine(
@@ -67,12 +76,21 @@ class ExpenseListViewModel(
         settingsRepository.observeCurrency()
     ) { month, items, l, currency ->
         val (read, unread) = items.partition { it.expense.isRead }
+        val breakdown = items
+            .groupBy { it.category?.id }
+            .map { (_, group) ->
+                CategoryTotal(group.first().category, group.sumOf { it.expense.amountCents })
+            }
+            .sortedByDescending { it.amountCents }
 
         ExpenseListUiState(
             month = month,
             unread = unread,
             read = read,
             currency = currency,
+            totalCents = items.sumOf { it.expense.amountCents },
+            count = items.size,
+            breakdown = breakdown,
             toDelete = l.toDelete,
             error = l.error,
             isLoading = false
@@ -106,7 +124,7 @@ class ExpenseListViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                local.update { it.copy(error = e.message ?: "Suppression impossible") }
+                local.update { it.copy(error = UiText.Res(R.string.error_delete_failed)) }
             }
         }
     }
@@ -118,7 +136,7 @@ class ExpenseListViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                local.update { it.copy(error = e.message ?: "Action impossible") }
+                local.update { it.copy(error = UiText.Res(R.string.error_action_failed)) }
             }
         }
     }

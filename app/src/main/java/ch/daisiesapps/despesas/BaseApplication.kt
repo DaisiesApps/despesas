@@ -7,6 +7,7 @@ import ch.daisiesapps.despesas.data.repository.CategoryRepository
 import ch.daisiesapps.despesas.data.repository.ExpenseRepository
 import ch.daisiesapps.despesas.data.repository.SettingsRepository
 import ch.daisiesapps.despesas.di.appModule
+import ch.daisiesapps.despesas.ui.theme.nightMode
 import ch.daisiesapps.despesas.widget.ExpenseWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

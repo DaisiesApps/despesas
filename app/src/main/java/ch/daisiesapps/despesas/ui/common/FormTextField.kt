@@ -13,7 +13,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import ch.daisiesapps.despesas.data.states.FieldState
+import ch.daisiesapps.despesas.ui.common.FieldState
 
 @Composable
 fun FormTextField(
@@ -46,7 +46,7 @@ fun FormTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
-            suffix = { suffix?.let { Text(it) } }
+            suffix = suffix?.let { { Text(it) } }
         )
     }
 }

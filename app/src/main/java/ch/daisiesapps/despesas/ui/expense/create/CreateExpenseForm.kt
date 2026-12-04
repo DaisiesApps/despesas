@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,6 +74,14 @@ fun CreateExpenseForm(
             onChange = { onEvent(CreateExpenseEvent.DescriptionChanged(it)) }
         )
 
+        state.saveError?.let { error ->
+            Text(
+                text = error.asString(),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
@@ -83,7 +92,10 @@ fun CreateExpenseForm(
                 }
             }
 
-            Button(onClick = { onEvent(CreateExpenseEvent.Submit) }) {
+            Button(
+                onClick = { onEvent(CreateExpenseEvent.Submit) },
+                enabled = !state.isSaving,
+            ) {
                 Text(stringResource(R.string.dialog_save))
             }
         }

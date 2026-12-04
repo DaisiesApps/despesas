@@ -19,7 +19,6 @@ sealed interface UiText {
         is Plain -> value
     }
 
-    // TODO - Check usage in Widget
     fun asString(context: Context): String = when (this) {
         is Res -> context.getString(id, *args.toTypedArray())
         is Plain -> value

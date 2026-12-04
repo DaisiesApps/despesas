@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.data.repository.SettingsRepository
 import ch.daisiesapps.despesas.model.ThemeMode
+import ch.daisiesapps.despesas.ui.theme.nightMode
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,13 +24,12 @@ class SettingsViewModel(private val settingsRepository: SettingsRepository) : Vi
     private val _language = MutableStateFlow(AppLanguage.current())
     val language: StateFlow<String?> = _language.asStateFlow()
 
-    //private val _themeMode = MutableStateFlow(ThemeMode.fromKey(prefs))
     val themeMode: StateFlow<ThemeMode> = settingsRepository.themeMode
 
     val currency: StateFlow<String> = settingsRepository.observeCurrency().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        "CHF" // TODO - Set a constant
+        SettingsRepository.DEFAULT_CURRENCY
     )
 
     fun onLanguageSelected(tag: String?) {

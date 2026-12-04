@@ -1,7 +1,5 @@
 package ch.daisiesapps.despesas.ui.navigation
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,11 +23,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavHostController
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -55,7 +52,7 @@ data object SettingsList
 private data class TopLevelDestination(
     val route: Any,
     val routeClass: KClass<*>,
-    @StringRes val titleRes: Int,
+    val titleRes: Int,
     val icon: ImageVector,
 )
 
@@ -86,10 +83,13 @@ fun AppLayout() {
         else -> R.string.app_name
     }
 
-    val isTopLevel = topLevelDestinations.any { destination?.hasRoute(it.routeClass) == true }
+    val isTopLevel = topLevelDestinations.any { item ->
+        destination?.hasRoute(item.routeClass) == true
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
+        gesturesEnabled = isTopLevel,
         drawerContent = {
             ModalDrawerSheet {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -97,7 +97,7 @@ fun AppLayout() {
                     NavigationDrawerItem(
                         label = { Text(stringResource(item.titleRes)) },
                         icon = { Icon(item.icon, contentDescription = null) },
-                        selected = destination?.hasRoute(item.routeClass) == true,
+                        selected = destination?.hierarchy?.any { it.hasRoute(item.routeClass) } == true,
                         onClick = {
                             navController.navigate(item.route) {
                                 popUpTo(navController.graph.startDestinationId) { saveState = true }
@@ -138,51 +138,30 @@ fun AppLayout() {
                 )
             }
         ) { innerPadding ->
-            if (LocalInspectionMode.current) {
-                Column(
-                    modifier = Modifier.padding(innerPadding)
-                ) {
-                    ExpensesListScreen(onAddClick = {}, onEditClick = {})
+            NavHost(
+                navController = navController,
+                startDestination = ExpenseList,
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                composable<ExpenseList> {
+                    ExpensesListScreen(
+                        onAddClick = { navController.navigate(CreateExpense) },
+                        onEditClick = { id -> navController.navigate(EditExpense(id)) }
+                    )
                 }
-            } else {
-                AppNavHost(navController, Modifier.padding(innerPadding))
+                composable<SettingsList> { SettingsScreen() }
+                composable<CreateExpense> {
+                    CreateExpenseContent(
+                        onDismiss = { navController.popBackStack() },
+                    )
+                }
+                composable<EditExpense> { entry ->
+                    CreateExpenseContent(
+                        expenseId = entry.toRoute<EditExpense>().id,
+                        onDismiss = { navController.popBackStack() },
+                    )
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
-    NavHost(
-        navController = navController,
-        startDestination = ExpenseList,
-        modifier = modifier
-    ) {
-        composable<ExpenseList> {
-            ExpensesListScreen(
-                onAddClick = {
-                    navController.navigate(CreateExpense)
-                },
-                onEditClick = { id ->
-                    navController.navigate(EditExpense(id))
-                }
-            )
-        }
-        composable<SettingsList> { SettingsScreen() }
-        composable<CreateExpense> {
-            CreateExpenseContent(
-                onSaved = { navController.popBackStack() },
-                autoFocus = true,
-                modifier = Modifier.padding(16.dp)
-            )
-        }
-        composable<EditExpense> { entry ->
-            CreateExpenseContent(
-                expenseId = entry.toRoute<EditExpense>().id,
-                onSaved = { navController.popBackStack() },
-                autoFocus = true,
-                modifier = Modifier.padding(16.dp)
-            )
         }
     }
 }

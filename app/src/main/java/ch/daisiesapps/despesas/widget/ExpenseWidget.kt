@@ -21,6 +21,7 @@ import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.data.repository.CategoryRepository
 import ch.daisiesapps.despesas.data.repository.ExpenseRepository
 import ch.daisiesapps.despesas.model.pickFrequent
+import ch.daisiesapps.despesas.ui.common.label
 import kotlinx.coroutines.flow.first
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -41,7 +42,7 @@ class ExpenseWidget : GlanceAppWidget(), KoinComponent {
 
         val shortcuts = pickFrequent(all, frequentIds, SHORTCUT_COUNT).map { category ->
             WidgetShortcut(
-                label = category.name.asString(context),
+                label = category.label.asString(context),
                 intent = Intent(context, PopupActivity::class.java).apply {
                     action = "$ACTION_NEW_EXPENSE.${category.id}"
                     putExtra(EXTRA_CATEGORY_ID, category.id)

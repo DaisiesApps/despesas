@@ -1,15 +1,13 @@
 package ch.daisiesapps.despesas.model
 
-import ch.daisiesapps.despesas.ui.common.CategoryColor
-import ch.daisiesapps.despesas.ui.common.UiText
-import kotlinx.serialization.Serializable
-
-@Serializable
+/**
+ * @param customName user-defined name; null for built-in categories, whose label is
+ * resolved by the UI layer from [id].
+ */
 data class Category(
     val id: String,
-    val name: UiText,
+    val customName: String?,
     val icon: CategoryIcon,
     val color: CategoryColor,
     val position: Int,
-    val info: UiText? = null
 )

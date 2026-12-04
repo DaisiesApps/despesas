@@ -25,18 +25,18 @@ fun CreateExpenseContent(
     viewModel: CreateExpenseViewModel = koinViewModel(
         parameters = { parametersOf(CreateExpenseArgs(expenseId, initialCategoryId)) }
     ),
-    onSaved: () -> Unit,
+    onDismiss: () -> Unit,
     onCancel: (() -> Unit)? = null,
-    autoFocus: Boolean,
+    autoFocus: Boolean = true,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val currentOnSaved by rememberUpdatedState(onSaved)
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                CreateExpenseEffect.Saved -> onSaved()
-                CreateExpenseEffect.NotFound -> currentOnSaved()
+                CreateExpenseEffect.Saved,
+                CreateExpenseEffect.NotFound -> currentOnDismiss()
             }
         }
     }

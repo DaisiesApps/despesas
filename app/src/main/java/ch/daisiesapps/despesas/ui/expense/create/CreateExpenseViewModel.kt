@@ -2,13 +2,15 @@ package ch.daisiesapps.despesas.ui.expense.create
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.data.repository.CategoryRepository
 import ch.daisiesapps.despesas.data.repository.ExpenseRepository
 import ch.daisiesapps.despesas.data.repository.SettingsRepository
-import ch.daisiesapps.despesas.data.states.FieldState
+import ch.daisiesapps.despesas.ui.common.FieldState
 import ch.daisiesapps.despesas.model.Category
 import ch.daisiesapps.despesas.model.Expense
 import ch.daisiesapps.despesas.model.pickFrequent
+import ch.daisiesapps.despesas.ui.common.UiText
 import ch.daisiesapps.despesas.ui.validation.Invalid
 import ch.daisiesapps.despesas.ui.validation.Valid
 import ch.daisiesapps.despesas.ui.validation.formatAmountInput
@@ -32,12 +34,11 @@ data class CreateExpenseUiState(
 
     val categories: List<Category> = emptyList(),
     val frequentCategories: List<Category> = emptyList(),
-    val currency: String = "CHF",
+    val currency: String = SettingsRepository.DEFAULT_CURRENCY,
 
     val isLoading: Boolean = false,
-    val isEditing: Boolean = false,
     val isSaving: Boolean = false,
-    val saveError: String? = null
+    val saveError: UiText? = null
 ) {
     val selectedCategory: Category? get() = categories.firstOrNull { it.id == category.value }
 }
@@ -64,7 +65,6 @@ class CreateExpenseViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         CreateExpenseUiState(
-            isEditing = expenseId != null,
             isLoading = expenseId != null,
             category = FieldState(initialCategoryId)
         )
@@ -72,6 +72,10 @@ class CreateExpenseViewModel(
     val state = _state.asStateFlow()
 
     private var original: Expense? = null
+
+    // One-shot events: "saved", "not found"
+    private val _effects = Channel<CreateExpenseEffect>(Channel.BUFFERED)
+    val effects = _effects.receiveAsFlow()
 
     init {
         expenseId?.let(::load)
@@ -81,9 +85,7 @@ class CreateExpenseViewModel(
                 categoryRepository.observeCategories(),
                 expenseRepository.observeFrequentCategoryIds(FREQUENT_COUNT)
             ) { all, frequentIds ->
-                val byIds = all.associateBy { it.id }
-                val frequent = pickFrequent(all, frequentIds, FREQUENT_COUNT)
-                all to frequent
+                all to pickFrequent(all, frequentIds, FREQUENT_COUNT)
             }.collect { (all, frequent) ->
                 _state.update { s ->
                     s.copy(
@@ -108,10 +110,6 @@ class CreateExpenseViewModel(
         }
     }
 
-    private companion object {
-        const val FREQUENT_COUNT = 4
-    }
-
     private fun load(id: String) {
         viewModelScope.launch {
             val expense = expenseRepository.getById(id)
@@ -124,7 +122,7 @@ class CreateExpenseViewModel(
 
             _state.update {
                 it.copy(
-                    amount = FieldState(formatAmountInput(expense.amount)),
+                    amount = FieldState(formatAmountInput(expense.amountCents)),
                     description = FieldState(expense.description),
                     category = FieldState(expense.categoryId),
                     isLoading = false
@@ -132,10 +130,6 @@ class CreateExpenseViewModel(
             }
         }
     }
-
-    // One-shot events : "it's saved"
-    private val _effects = Channel<CreateExpenseEffect>(Channel.BUFFERED)
-    val effects = _effects.receiveAsFlow()
 
     fun onEvent(event: CreateExpenseEvent) {
         when (event) {
@@ -162,6 +156,7 @@ class CreateExpenseViewModel(
 
     private fun submit() {
         val s = _state.value
+        if (s.isSaving) return
 
         val amount = validateAmount(s.amount.value)
         val category = validateCategory(s.category.value)
@@ -177,16 +172,16 @@ class CreateExpenseViewModel(
             return
         }
 
-        viewModelScope.launch {
-            _state.update { it.copy(isSaving = true, saveError = null) }
+        _state.update { it.copy(isSaving = true, saveError = null) }
 
+        viewModelScope.launch {
             try {
                 expenseRepository.save(
                     Expense(
                         id = original?.id ?: UUID.randomUUID().toString(),
                         categoryId = (category as Valid).value,
                         description = s.description.value.trim(),
-                        amount = (amount as Valid).value,
+                        amountCents = (amount as Valid).value,
                         timestamp = original?.timestamp ?: System.currentTimeMillis(),
                         isRead = original?.isRead ?: false
                     )
@@ -195,10 +190,14 @@ class CreateExpenseViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(saveError = e.message) }
+                _state.update { it.copy(saveError = UiText.Res(R.string.error_save_failed)) }
             } finally {
                 _state.update { it.copy(isSaving = false) }
             }
         }
+    }
+
+    private companion object {
+        const val FREQUENT_COUNT = 4
     }
 }

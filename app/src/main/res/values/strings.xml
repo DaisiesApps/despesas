@@ -13,7 +13,6 @@
     <!-- Expense list -->
     <string name="expenses_title">Mes dépenses</string>
     <string name="expenses_empty">Aucune dépense</string>
-    <string name="amount_display" translatable="false">%1$s %2$s</string>
     <string name="unread_expenses">Non-lues</string>
     <string name="no_unread_expense">Aucune dépense non-lue</string>
     <string name="read_expenses">Lues</string>
@@ -28,7 +27,7 @@
     <string name="dialog_save">Sauvegarder</string>
 
     <string name="delete_expense_title">Supprimer cette dépense ?</string>
-    <string name="delete_expense_message">La dépense de %1$s %2$.2f sera supprimée définitivement.</string>
+    <string name="delete_expense_message">La dépense de %1$s sera supprimée définitivement.</string>
 
     <!-- Category -->
     <string name="category_all">Toutes</string>
@@ -65,8 +64,8 @@
     <string name="category_other_info">[Infos]</string>
 
     <!-- Settings -->
-    <string name="mark_as_read">Marquer comme lu</string>
-    <string name="mark_as_unread">Marquer comme non-lu</string>
+    <string name="mark_as_read">Lu</string>
+    <string name="mark_as_unread">Non-lu</string>
     <string name="show_description">Afficher la description</string>
     <string name="hide_description">Masquer la description</string>
     <string name="amount_required">Le montant est requis</string>
@@ -96,5 +95,17 @@
     <string name="change">Modifier</string>
     <string name="category_home">home</string>
     <string name="category_shopping">shopping</string>
+    <string name="category_unknown">unknown</string>
+    <string name="summary_others">Autres</string>
+    <string name="add_expense">Ajouter</string>
+    <string name="summary_total">total</string>
+    <string name="previous_month">Mois précédent</string>
+    <string name="next_month">Mois suivant</string>
+    <string name="error_delete_failed">Suppression impossible</string>
+    <string name="error_action_failed">Action impossible</string>
+    <string name="error_save_failed">Enregistrement impossible</string>
 
-</resources>
+    <plurals name="expenses_count">
+        <item quantity="one">%1$d dépense</item>
+        <item quantity="other">%1$d dépenses</item>
+    </plurals></resources>

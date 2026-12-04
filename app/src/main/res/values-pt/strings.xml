@@ -26,7 +26,7 @@
     <string name="dialog_dismiss">Cancelar</string>
     <string name="dialog_save">Guardar</string>
     <string name="delete_expense_title">Eliminar esta despesa?</string>
-    <string name="delete_expense_message">A despesa de %1$s %2$.2f será eliminada definitivamente.</string>
+    <string name="delete_expense_message">A despesa de %1$s será eliminada definitivamente.</string>
 
     <!-- Category -->
     <string name="category_food">Alimentação</string>
@@ -95,5 +95,19 @@
     <string name="change">Alterar</string>
     <string name="category_home">home</string>
     <string name="category_shopping">shopping</string>
+    <string name="category_unknown">unknown</string>
+    <string name="summary_others">Outras</string>
+    <string name="add_expense">Adicionar</string>
+    <string name="summary_total">total</string>
+    <string name="previous_month">Mês anterior</string>
+    <string name="next_month">Mês seguinte</string>
+    <string name="error_delete_failed">Não foi possível eliminar</string>
+    <string name="error_action_failed">Ação impossível</string>
+    <string name="error_save_failed">Não foi possível guardar</string>
 
+    <plurals name="expenses_count">
+        <item quantity="one">%1$d despesa</item>
+        <item quantity="many">%1$d despesas</item> <!-- why needed ? -->
+        <item quantity="other">%1$d despesas</item>
+    </plurals>
 </resources>

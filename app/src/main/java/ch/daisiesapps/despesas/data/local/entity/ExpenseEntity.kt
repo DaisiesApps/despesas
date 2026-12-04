@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
 )
 data class ExpenseEntity(
     @PrimaryKey val id: String,
-    val amount: Double,
+    val amountCents: Long,
     val description: String,
     val categoryId: String,
     val isRead: Boolean = false,

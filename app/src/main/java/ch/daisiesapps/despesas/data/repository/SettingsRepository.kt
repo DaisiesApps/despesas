@@ -9,4 +9,8 @@ interface SettingsRepository {
     suspend fun setCurrency(code: String)
     val themeMode: StateFlow<ThemeMode>
     suspend fun setThemeMode(mode: ThemeMode)
+
+    companion object {
+        const val DEFAULT_CURRENCY = "CHF"
+    }
 }
