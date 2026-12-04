@@ -33,6 +33,9 @@ private fun CategoryColor.palette(): Palette = when (this) {
     CategoryColor.BlueGrey -> palette(0xFFDCE3E9, 0xFF455A64, 0xFF36424A, 0xFFB8C7D1)
 }
 
+/** Non-composable access, e.g. for the widget which needs both day and night colors. */
+fun CategoryColor.colorsFor(dark: Boolean): CategoryColors =
+    if (dark) palette().dark else palette().light
+
 @Composable
-fun CategoryColor.colors(): CategoryColors =
-    if (isSystemInDarkTheme()) palette().dark else palette().light
+fun CategoryColor.colors(): CategoryColors = colorsFor(isSystemInDarkTheme())

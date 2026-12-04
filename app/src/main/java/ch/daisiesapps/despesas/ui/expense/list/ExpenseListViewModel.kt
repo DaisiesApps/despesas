@@ -44,7 +44,6 @@ data class ExpenseListUiState(
     val isLoading: Boolean = true,
 
     val totalCents: Long = 0,
-    val count: Int = 0,
     val breakdown: List<CategoryTotal> = emptyList()
 ) {
     val isEmpty: Boolean get() = unread.isEmpty() && read.isEmpty()
@@ -89,7 +88,6 @@ class ExpenseListViewModel(
             read = read,
             currency = currency,
             totalCents = items.sumOf { it.expense.amountCents },
-            count = items.size,
             breakdown = breakdown,
             toDelete = l.toDelete,
             error = l.error,

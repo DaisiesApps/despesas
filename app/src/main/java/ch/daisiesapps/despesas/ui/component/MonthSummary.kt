@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.ui.common.colors
@@ -37,7 +38,6 @@ private data class Segment(val label: String, val amountCents: Long, val color: 
 @Composable
 fun MonthSummary(
     totalCents: Long,
-    count: Int,
     currency: String,
     breakdown: List<CategoryTotal>,
     modifier: Modifier = Modifier
@@ -65,45 +65,47 @@ fun MonthSummary(
 
     Card(
         modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Text(
-                text = stringResource(R.string.summary_total) + " · " +
-                    pluralStringResource(R.plurals.expenses_count, count, count),
-                style = MaterialTheme.typography.labelMedium,
+                text = stringResource(R.string.summary_month_total),
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = formatAmount(currency, totalCents),
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.SemiBold,
             )
 
             if (segments.isNotEmpty()) {
                 Row(
                     modifier = Modifier
-                        .padding(top = 12.dp)
+                        .padding(top = 16.dp)
                         .fillMaxWidth()
-                        .height(10.dp)
-                        .clip(RoundedCornerShape(5.dp)),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        .height(12.dp)
+                        .clip(CircleShape),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     segments.forEach { segment ->
                         Box(
                             modifier = Modifier
                                 .weight(segment.amountCents.toFloat())
-                                .height(10.dp)
+                                .fillMaxHeight()
+                                .clip(CircleShape)
                                 .background(segment.color)
                         )
                     }
                 }
 
                 FlowRow(
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(top = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     segments.forEach { segment ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -116,6 +118,7 @@ fun MonthSummary(
                             Text(
                                 text = segment.label,
                                 style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 6.dp)
                             )
                         }

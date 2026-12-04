@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CreateExpensePopup(
     initialCategoryId: String?,
-    entryMode: CategoryEntryMode,
+    openCategoryPickerOnStart: Boolean,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -51,9 +51,8 @@ fun CreateExpensePopup(
             )
             CreateExpenseContent(
                 initialCategoryId = initialCategoryId,
-                categoryMode = entryMode,
+                openCategoryPickerOnStart = openCategoryPickerOnStart,
                 onDismiss = ::close,
-                onCancel = ::close,
                 autoFocus = true,
                 modifier = Modifier
                     .padding(16.dp)

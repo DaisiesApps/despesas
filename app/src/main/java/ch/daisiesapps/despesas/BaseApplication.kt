@@ -15,11 +15,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
+import java.time.YearMonth
 
 class BaseApplication : Application(), KoinComponent {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -41,13 +43,26 @@ class BaseApplication : Application(), KoinComponent {
         appScope.launch {
             categoryRepository.seedDefaultsIfEmpty()
 
+            // Refresh the widget when anything it displays changes
             combine(
                 categoryRepository.observeCategories(),
-                expenseRepository.observeFrequentCategoryIds(3),
-            ) { categories, ids -> categories.map { it.id } to ids }
+                expenseRepository.observeFrequentCategoryIds(ExpenseWidget.SHORTCUT_COUNT),
+                expenseRepository.observeExpensesForMonth(YearMonth.now())
+                    .map { items -> items.sumOf { it.expense.amountCents } },
+                settingsRepository.observeCurrency(),
+            ) { categories, ids, total, currency ->
+                WidgetSnapshot(categories.map { it.id }, ids, total, currency)
+            }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { ExpenseWidget().updateAll(this@BaseApplication) }
         }
     }
 }
+
+private data class WidgetSnapshot(
+    val categoryIds: List<String>,
+    val frequentIds: List<String>,
+    val monthTotalCents: Long,
+    val currency: String,
+)

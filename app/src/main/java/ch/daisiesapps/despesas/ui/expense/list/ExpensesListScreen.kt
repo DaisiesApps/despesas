@@ -1,6 +1,7 @@
 package ch.daisiesapps.despesas.ui.expense.list
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,15 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,18 +70,12 @@ fun ExpensesListContent(
     onAddClick: () -> Unit,
     onEditClick: (String) -> Unit
 ) {
-    val listState = rememberLazyListState()
-    val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAddClick,
-                expanded = fabExpanded,
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.add_expense)) }
-            )
+            FloatingActionButton(onClick = onAddClick) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_expense))
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -111,12 +103,10 @@ fun ExpensesListContent(
                     toggleRead = { onEvent(ExpenseListEvent.ToggleRead(it)) },
                     delete = { onEvent(ExpenseListEvent.DeleteRequested(it)) },
                     edit = onEditClick,
-                    listState = listState,
                     modifier = Modifier.weight(1f),
                     header = {
                         MonthSummary(
                             totalCents = state.totalCents,
-                            count = state.count,
                             currency = state.currency,
                             breakdown = state.breakdown
                         )
@@ -155,14 +145,13 @@ fun ExpensesList(
     toggleRead: (String) -> Unit,
     delete: (Expense) -> Unit,
     edit: (String) -> Unit,
-    listState: LazyListState,
     modifier: Modifier = Modifier,
     header: @Composable () -> Unit = {}
 ) {
     LazyColumn(
-        state = listState,
         modifier = modifier,
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "summary") {
             header()
@@ -203,20 +192,24 @@ private fun LazyListScope.expenseSection(
     edit: (String) -> Unit,
 ) {
     item(key = "header-$key") {
-        SectionTitle(titleRes, Modifier.padding(top = 24.dp, bottom = 4.dp))
+        SectionTitle(titleRes, Modifier.padding(start = 4.dp, top = 16.dp))
     }
 
     if (items.isEmpty()) {
         item(key = "empty-$key") {
-            SectionTitle(emptyRes, Modifier.padding(vertical = 8.dp))
+            Text(
+                text = stringResource(emptyRes),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+            )
         }
     }
 
-    itemsIndexed(items, key = { _, item -> item.expense.id }) { index, item ->
+    items(items, key = { it.expense.id }) { item ->
         ExpenseRow(
             item = item,
             currency = currency,
-            showDivider = index < items.lastIndex,
             toggleRead = { toggleRead(item.expense.id) },
             onEdit = { edit(item.expense.id) },
             onDelete = { delete(item.expense) },
@@ -232,7 +225,7 @@ private fun SectionTitle(
 ) {
     Text(
         text = stringResource(titleRes),
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )

@@ -21,12 +21,11 @@ fun CreateExpenseContent(
     modifier: Modifier = Modifier,
     expenseId: String? = null,
     initialCategoryId: String? = null,
-    categoryMode: CategoryEntryMode = CategoryEntryMode.Browse,
+    openCategoryPickerOnStart: Boolean = false,
     viewModel: CreateExpenseViewModel = koinViewModel(
         parameters = { parametersOf(CreateExpenseArgs(expenseId, initialCategoryId)) }
     ),
     onDismiss: () -> Unit,
-    onCancel: (() -> Unit)? = null,
     autoFocus: Boolean = true,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -53,10 +52,9 @@ fun CreateExpenseContent(
     } else {
         CreateExpenseForm(
             state = state,
-            categoryMode = categoryMode,
+            openCategoryPickerOnStart = openCategoryPickerOnStart,
             onEvent = viewModel::onEvent,
             modifier = modifier,
-            onCancel = onCancel,
             autoFocus = autoFocus
         )
     }

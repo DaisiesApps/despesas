@@ -2,22 +2,25 @@ package ch.daisiesapps.despesas.ui.expense.create
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.ui.common.FormTextField
@@ -29,28 +32,27 @@ fun CreateExpenseForm(
     onEvent: (CreateExpenseEvent) -> Unit,
     modifier: Modifier = Modifier,
     autoFocus: Boolean = false,
-    categoryMode: CategoryEntryMode = CategoryEntryMode.Browse,
-    onCancel: (() -> Unit)? = null
+    openCategoryPickerOnStart: Boolean = false,
 ) {
     val amountFocus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(autoFocus) {
-        if (autoFocus && !categoryMode.openPickerOnStart) {
+        if (autoFocus && !openCategoryPickerOnStart) {
             amountFocus.requestFocus()
         }
     }
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        FormTextField(
-            label = stringResource(R.string.dialog_amount_label),
-            field = state.amount,
-            onChange = { onEvent(CreateExpenseEvent.AmountChanged(it)) },
-            keyboardType = KeyboardType.Decimal,
-            suffix = state.currency,
-            focusRequester = amountFocus
+        AmountInput(
+            value = state.amount.value,
+            onValueChange = { onEvent(CreateExpenseEvent.AmountChanged(it)) },
+            currency = state.currency,
+            error = state.amount.error,
+            focusRequester = amountFocus,
         )
 
         CategoryPicker(
@@ -59,7 +61,7 @@ fun CreateExpenseForm(
             selected = state.selectedCategory,
             onSelected = { onEvent(CreateExpenseEvent.CategorySelected(it.id)) },
             error = state.category.error,
-            mode = categoryMode,
+            openPickerOnStart = openCategoryPickerOnStart,
             onPickerClosed = {
                 if (autoFocus) {
                     amountFocus.requestFocus()
@@ -70,8 +72,9 @@ fun CreateExpenseForm(
         FormTextField(
             label = stringResource(R.string.dialog_description_label),
             field = state.description,
-            modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 16.dp),
-            onChange = { onEvent(CreateExpenseEvent.DescriptionChanged(it)) }
+            onChange = { onEvent(CreateExpenseEvent.DescriptionChanged(it)) },
+            imeAction = ImeAction.Done,
+            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
         )
 
         state.saveError?.let { error ->
@@ -82,21 +85,24 @@ fun CreateExpenseForm(
             )
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
+        Button(
+            onClick = { onEvent(CreateExpenseEvent.Submit) },
+            enabled = !state.isSaving,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
         ) {
-            if (onCancel != null) {
-                TextButton(onClick = onCancel) {
-                    Text(stringResource(R.string.dialog_dismiss))
-                }
-            }
-
-            Button(
-                onClick = { onEvent(CreateExpenseEvent.Submit) },
-                enabled = !state.isSaving,
-            ) {
-                Text(stringResource(R.string.dialog_save))
+            if (state.isSaving) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = LocalContentColor.current,
+                )
+            } else {
+                Text(
+                    stringResource(R.string.dialog_save),
+                    style = MaterialTheme.typography.titleSmall,
+                )
             }
         }
     }

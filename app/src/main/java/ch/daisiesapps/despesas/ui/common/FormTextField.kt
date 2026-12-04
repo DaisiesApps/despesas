@@ -3,17 +3,17 @@ package ch.daisiesapps.despesas.ui.common
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import ch.daisiesapps.despesas.ui.common.FieldState
 
 @Composable
 fun FormTextField(
@@ -22,15 +22,11 @@ fun FormTextField(
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: ImeAction = ImeAction.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = true,
-    suffix: String? = null,
-    focusRequester: FocusRequester? = null
 ) {
-    val errorText = field.error?.asString()
-
-    Column(
-        modifier = modifier
-    ) {
+    Column(modifier = modifier) {
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
@@ -40,13 +36,12 @@ fun FormTextField(
             value = field.value,
             onValueChange = onChange,
             isError = field.error != null,
-            supportingText = { Text(errorText ?: " ") },
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            supportingText = field.error?.let { error -> { Text(error.asString()) } },
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            keyboardActions = keyboardActions,
             singleLine = singleLine,
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
-            suffix = suffix?.let { { Text(it) } }
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

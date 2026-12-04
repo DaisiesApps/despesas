@@ -1,32 +1,23 @@
 package ch.daisiesapps.despesas.ui.navigation
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -36,9 +27,7 @@ import ch.daisiesapps.despesas.R
 import ch.daisiesapps.despesas.ui.expense.create.CreateExpenseContent
 import ch.daisiesapps.despesas.ui.expense.list.ExpensesListScreen
 import ch.daisiesapps.despesas.ui.settings.SettingsScreen
-import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import kotlin.reflect.KClass
 
 @Serializable
 data object ExpenseList
@@ -49,31 +38,14 @@ data class EditExpense(val id: String)
 @Serializable
 data object SettingsList
 
-private data class TopLevelDestination(
-    val route: Any,
-    val routeClass: KClass<*>,
-    val titleRes: Int,
-    val icon: ImageVector,
-)
-
-private val topLevelDestinations = listOf(
-    TopLevelDestination(ExpenseList, ExpenseList::class, R.string.nav_home, Icons.Default.Home),
-    TopLevelDestination(
-        SettingsList,
-        SettingsList::class,
-        R.string.nav_settings,
-        Icons.Default.Settings
-    ),
-)
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppLayout() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
 
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
+    val isHome = destination == null || destination.hasRoute<ExpenseList>()
 
     val titleRes = when {
         destination?.hasRoute<ExpenseList>() == true -> R.string.expenses_title
@@ -83,84 +55,68 @@ fun AppLayout() {
         else -> R.string.app_name
     }
 
-    val isTopLevel = topLevelDestinations.any { item ->
-        destination?.hasRoute(item.routeClass) == true
-    }
+    val formModifier = Modifier
+        .padding(horizontal = 16.dp, vertical = 8.dp)
+        .imePadding()
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        gesturesEnabled = isTopLevel,
-        drawerContent = {
-            ModalDrawerSheet {
-                Spacer(modifier = Modifier.height(12.dp))
-                topLevelDestinations.forEach { item ->
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(item.titleRes)) },
-                        icon = { Icon(item.icon, contentDescription = null) },
-                        selected = destination?.hierarchy?.any { it.hasRoute(item.routeClass) } == true,
-                        onClick = {
-                            navController.navigate(item.route) {
-                                popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                            scope.launch { drawerState.close() }
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        stringResource(titleRes),
+                        fontWeight = if (isHome) FontWeight.SemiBold else null,
                     )
-                }
-            }
-        }
-    ) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(stringResource(titleRes))
-                    },
-                    navigationIcon = {
-                        if (isTopLevel) {
-                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                Icon(
-                                    Icons.Default.Menu,
-                                    contentDescription = stringResource(R.string.menu_description)
-                                )
-                            }
-                        } else {
-                            IconButton(onClick = { navController.popBackStack() }) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(R.string.back)
-                                )
-                            }
+                },
+                navigationIcon = {
+                    if (!isHome) {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back)
+                            )
                         }
                     }
+                },
+                actions = {
+                    if (isHome) {
+                        IconButton(onClick = {
+                            navController.navigate(SettingsList) { launchSingleTop = true }
+                        }) {
+                            Icon(
+                                Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.settings_description)
+                            )
+                        }
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = ExpenseList,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable<ExpenseList> {
+                ExpensesListScreen(
+                    onAddClick = { navController.navigate(CreateExpense) },
+                    onEditClick = { id -> navController.navigate(EditExpense(id)) }
                 )
             }
-        ) { innerPadding ->
-            NavHost(
-                navController = navController,
-                startDestination = ExpenseList,
-                modifier = Modifier.padding(innerPadding)
-            ) {
-                composable<ExpenseList> {
-                    ExpensesListScreen(
-                        onAddClick = { navController.navigate(CreateExpense) },
-                        onEditClick = { id -> navController.navigate(EditExpense(id)) }
-                    )
-                }
-                composable<SettingsList> { SettingsScreen() }
-                composable<CreateExpense> {
-                    CreateExpenseContent(
-                        onDismiss = { navController.popBackStack() },
-                    )
-                }
-                composable<EditExpense> { entry ->
-                    CreateExpenseContent(
-                        expenseId = entry.toRoute<EditExpense>().id,
-                        onDismiss = { navController.popBackStack() },
-                    )
-                }
+            composable<SettingsList> { SettingsScreen() }
+            composable<CreateExpense> {
+                CreateExpenseContent(
+                    onDismiss = { navController.popBackStack() },
+                    modifier = formModifier,
+                )
+            }
+            composable<EditExpense> { entry ->
+                CreateExpenseContent(
+                    expenseId = entry.toRoute<EditExpense>().id,
+                    onDismiss = { navController.popBackStack() },
+                    modifier = formModifier,
+                )
             }
         }
     }

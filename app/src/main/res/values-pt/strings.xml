@@ -1,29 +1,19 @@
 <resources>
     <string name="widget_description">Widget para o registo rápido de uma despesa</string>
 
-    <!-- Widget -->
-    <string name="widget_add_label">Adicionar despesa</string>
-
-    <!-- Navigation -->
-    <string name="nav_home">Início</string>
-    <string name="nav_settings">Definições</string>
-    <string name="menu_description">Menu</string>
-
     <!-- Expenses -->
-    <string name="expenses_title">As minhas despesas</string>
+    <string name="expenses_title">Despesas</string>
     <string name="expenses_empty">Nenhuma despesa</string>
 
-    <string name="unread_expenses">Não lidas</string>
-    <string name="no_unread_expense">Nenhuma despesa não lida</string>
-    <string name="read_expenses">Lidas</string>
-    <string name="no_read_expense">Nenhuma despesa lida</string>
+    <string name="unread_expenses">Por tratar</string>
+    <string name="no_unread_expense">Nenhuma despesa por tratar</string>
+    <string name="read_expenses">Concluídas</string>
+    <string name="no_read_expense">Nenhuma despesa concluída</string>
 
     <!-- Dialog -->
     <string name="dialog_description">Adicionar despesa</string>
     <string name="dialog_category_label">Categoria</string>
-    <string name="dialog_amount_label">Montante</string>
     <string name="dialog_description_label">Descrição (opcional)</string>
-    <string name="dialog_dismiss">Cancelar</string>
     <string name="dialog_save">Guardar</string>
     <string name="delete_expense_title">Eliminar esta despesa?</string>
     <string name="delete_expense_message">A despesa de %1$s será eliminada definitivamente.</string>
@@ -92,22 +82,16 @@
     <string name="delete">Eliminar</string>
     <string name="edit">Editar</string>
     <string name="widget_more">Mais</string>
-    <string name="change">Alterar</string>
     <string name="category_home">home</string>
     <string name="category_shopping">shopping</string>
     <string name="category_unknown">unknown</string>
+    <string name="summary_month_total">Total do mês</string>
+    <string name="settings_description">Definições</string>
     <string name="summary_others">Outras</string>
     <string name="add_expense">Adicionar</string>
-    <string name="summary_total">total</string>
     <string name="previous_month">Mês anterior</string>
     <string name="next_month">Mês seguinte</string>
     <string name="error_delete_failed">Não foi possível eliminar</string>
     <string name="error_action_failed">Ação impossível</string>
     <string name="error_save_failed">Não foi possível guardar</string>
-
-    <plurals name="expenses_count">
-        <item quantity="one">%1$d despesa</item>
-        <item quantity="many">%1$d despesas</item> <!-- why needed ? -->
-        <item quantity="other">%1$d despesas</item>
-    </plurals>
 </resources>
